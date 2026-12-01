@@ -1,0 +1,40 @@
+\begin{deluxetable*}{c|lp{7cm}c}[ht!]
+\tablecaption{Summary of required and optional inputs to \fiberassign. A double line delineates the required (Focal Plane Model, Target Catalog and Tiles) input from the optional (Calibration Goals/Requirements). The default DESI values for any tunable parameters is included in the last column.  The section number next to the category is the section where those requirements are outlined in more detail. The focal plane model and target catalog sections are catalogs. The focal plane model is expected to include one row for every positioner, except for the \texttt{margin} requirement, which is set globally for
+all positioners. The target catalog is expected to have one row for every assignable target of any type. The target type could be an input column, but in DESI it is derived from a combination of DESI targeting columns. In either case, some indicator of target type is necessary as an input.
+DESI runs \fiberassign on a single tile at a time, but if one inputs multiple tiles as a catalog (with the data model described by the tile section of the table) it will automatically enable multitile mode (See Appendix \ref{app:multitile} for details). Calibration goals are not a catalog and are globally set variables for a given run of \fiberassign. \label{table:finputs}}
+\tablehead{
+\colhead{Category} & \colhead{Name} & \colhead{Description} & \colhead{Default DESI Value}
+}
+\startdata
+\multirow{11}{*}{Focal Plane Model (\ref{sec:focalplane})} &  \texttt{LOCATION} & Unique identifying positioner ID &   \\
+                                   &  \texttt{DEVICE\_TYPE} & What type of positioner this is &   \\
+                                   &  \texttt{PETAL} & Which petal this positioner belongs to &   \\
+                                   &  \texttt{SLITBLOCK} & Which slitblock this positioner belongs to &  \\
+                                   &  \texttt{OFFSET\_X} & Focal plane x coordinate of positioner center &  \\
+                                   &  \texttt{OFFSET\_Y} & Focal plane y coordinate of positioner center &  \\
+                                   &  \texttt{LENGTH\_R1} & Length of the theta arm of a positioner, in mm &  \\
+                                   &  \texttt{LENGTH\_R2} & Length of the phi arm of a positioner, in mm &  \\
+                                   &  \texttt{THETA\_\{MIN,MAX\}} & Allowed angular range of the theta arm, in radians  &  \\
+                                   &  \texttt{PHI\_\{MIN,MAX\}} & Allowed angular range of the phi arm, in radians  &  \\
+                                   &  \texttt{margin} & Buffer in mm to leave between a positioner and another object (another positioner, petal boundary, or a GFA) for anti-collision&  \\
+                                   \hline
+\multirow{7}{*}{Target Catalog (\ref{sec:targets})}    &  \texttt{TARGETID}  & Unique identifying TARGETID &   \\
+                                   &  \texttt{TARGET\_RA} & Right Ascension coordinate of the target &   \\
+                                   &  \texttt{TARGET\_DEC} & Declination coordinate of the target &   \\
+                                   &  \texttt{PRIORITY} & Target priority, $P_{in}$ &   \\
+                                   &  \texttt{SUBPRIORITY} & Target subpriority, $S$ &   \\
+                                   &  \texttt{NOBS\_MORE} & Remaining number of requested observations, $N_{remain}$ &   \\
+                                   &  Target Type & The type of target (SKY, SUPPSKY, STANDARD, SAFE) &   \\
+                                   \hline
+\multirow{3}{*}{Tile(s) (\ref{sec:targets})}           &  \texttt{TILEID}  & Unique identifying TILEID &   \\
+                                   &  \texttt{TILE\_RA} & Right Ascension coordinate of center of the tile &   \\
+                                   &  \texttt{TILE\_DEC} & Declination coordinate of center of the tile &   \\
+                                   &  \texttt{OBSDATE} & Planning date used by \fiberassign for coordinate conversions &   \\
+                                   &  \texttt{RUNDATE} & The focal plane state reference date &   \\
+                                   \hline \hline
+\multirow{3}{*}{Calibration Goals/Requirements (\ref{sec:targets})} &  \texttt{standards\_per\_petal}  & Number of STANDARD  to assign per petal & 10   \\
+                                          &  \texttt{sky\_per\_petal}   & Number of SKY  to assign per petal & 40  \\
+                                          &  \texttt{sky\_per\_slitblock}  & Number of SKY  to assign per slitblock & 1  \\
+                                         \hline
+\enddata
+\end{deluxetable*}

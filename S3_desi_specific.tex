@@ -1,0 +1,201 @@
+
+\section{DESI Specifics} \label{sec:desi_algo}
+\subsection{Targets and Priorities}\label{sec:targ_and_prior}
+DESI's target selection pipeline is outlined in \cite{2023AJ...TargetselectionPipelineDark},
+but we provide a summary of components relevant to \fiberassign here. Where
+appropriate, we also include references to the defining target selection pipelines for 
+each of DESI's target classes. 
+
+DESI's targeting 
+pipeline includes identifying science targets with a bit mask indicating what method and what
+survey identified a target, and what that target is predicted to be. 
+% For example, quasar targets
+% (abbreviated as QSO), are identified by a bit specific to QSO targets.
+Quasar (QSO ,\cite{2022Mon.Not.R.Astron.Soc....AngularClusteringProperties}),
+Emission Line Galaxy (ELGs, \cite{2023Astron.J....TargetSelectionValidation}),
+Luminous Red Galaxy (LRGs, \cite{2023Astron.J....TargetSelectionValidationa}), Bright Galaxy Survey (BGS, \cite{2023Astron.J....DESIBrightGalaxy}) and Milky Way Survey (MWS, \cite{2023Astrophys.J....OverviewDESIMilky}) targets 
+all have corresponding bits that indicate to the DESI pipeline what selection was used to 
+identify a given target. BGS and MWS targets have additional target specific bit masks that encode the specific
+selection method that further subdivides the parent target class.
+ELGs are split into three types based on priority. 
+In DESI Run 1b we added targeting bits for an additional
+extension set of LRGs (denoted LGE) as well as additional sub classes of MWS targets. Note
+that these bits are not exclusive and targets can have multiple different targeting bits
+if they were selected by multiple different algorithms.
+
+DESI also splits tile definitions by their observing conditions, defining three conditions:
+\backup, \bright~and \dark.
+Section 5.3 of \cite{2023AJ...SurveyOperationsDark} defines when each tile is observed in terms of
+\textit{survey speed}, a ratio incorporating effective exposure time and current observing conditions. 
+\dark~tiles are observed when survey speed is 
+greater than 0.4, and \bright~is observed below that as long as survey speed is above 0.08. \backup~
+tiles fill out the remaining time.
+See \cite{2016arXive-prints...DESIExperimentParta} for details on the decisions that assign
+each target-type to its requisite observing condition and tile type. 
+\fiberassign does not use any knowledge of DESI target-type,
+and these targets are all compressed into the \fiberassign SCIENCE target-type. We instead use the
+full priority value to differentiate between targets, ensuring that different targets are
+assigned with different frequency as necessary for that survey type. 
+
+Each SCIENCE target-type receives a priority value related to its sample characteristics and
+observational requirements. Some targets have priority that evolves in time, for example,
+confirmed Lyman-$\alpha$ quasars request more than one observation. After their first observation
+they receive a priority lower than unobserved \texttt{QSO} targets, but above unobserved
+targets of other classes, to ensure that they are re-observed where possible
+but not in favor of observing a new unobserved quasar. See Table \ref{table:priority}
+for a comparison of where this priority falls relative to other unobserved, targets.
+Most targets request only a single
+observation; when a target is ``done'' its priority is dropped to close to zero.
+
+A target's state is only updated when it receives a good observation. 
+If the spectrum failed fiber-level or petal-level quality assurance, or that no data were obtained for that fiber, the observation is discarded for the purposes of target tracking: the target's priority and 
+$N_{\rm remain}$ are left unchanged, and \fiberassign treats it on subsequent tiles exactly as it would a target that had never been assigned. 
+All other observations count towards $N_{\rm remain}$. 
+The evolution of these priorities is handled in \texttt{desitarget}, and the operational scheme is outlined in Section 6 of \cite{2023AJ...SurveyOperationsDark}; see their Section 6.3.1 for the definition of a good observation.
+
+
+For most
+DESI science targets the targets observable in each observing condition are exclusive, in other words,
+targets identified as required \dark~tile conditions are not observed in \bright~tiles. 
+In exception to this, some calibration and \texttt{MWS} targets \textit{do} span multiple observing conditions, while
+some targets are targeted by multiple pipelines in different observing conditions (for example,
+a single target may be targeted as an \texttt{BGS} in \bright~ conditions and a \texttt{QSO} in \dark~
+conditions). In these cases, the target will receive the priority on a given tile corresponding
+to the observing conditions of the tile. The aforementioned example target would receive
+\texttt{BGS} priority on the \bright~ tiles and \texttt{QSO} priority on the \dark~ tiles. 
+For these multi program targets, observations only affect the requirements of the program that 
+the observation matches. If a target requesting $1$ observations as its \bright~ target and 
+$4$ as its \dark~ target
+is observed on a \dark~ exposure, then after that exposure it would still target $1$ \bright~
+exposure (but only need 3 more \dark~ exposures).
+
+In addition to the main survey science targets, \texttt{desitarget}, and by extension \fiberassign,
+supports additional classes of science targets, like ``secondary'' targets and targets of opportunity.
+Secondary targets encompass a wide variety of targets where the core distinction from ``primary''
+targets is that they explore science cases outside of the core DESI science goals. Secondary
+targets all receive priorities depending on the secondary program that targeted 
+that target.
+Targets
+of opportunity (ToOs) are rare, and often transient objects for which it would be worthwhile to
+acquire a spectrum. The DESI transient program, which identifies and processes ToOs to observe,
+is outline in \cite{2026Astrophys.J.Suppl.Ser....DESITransientsSurvey}.
+These targets generally receive the lowest possible ``unfinished'' priority,
+ensuring that if a fiber can be assigned to these targets without bumping science targets
+then it will. There is the caveat that this means these targets will also be the first
+to be bumped in favor of STANDARD or SKY targets, if necessary and possible. In extraordinarily rare
+circumstances, some ToOs can receive a ``high'' priority, which is the
+highest priority in all of DESI and guarantees that these targets will receive a fiber
+in \fiberassign, if possible after considering keep-out zones.
+
+A representative sample of the core DESI primary target priorities for both Run 1a and Run 1b,
+as well as a few secondary priorities and the ToO priorities, are reported in Table \ref{table:priority}. Targets are split by whether they are observed on \dark~or \bright~(or both) 
+tiles, with secondary targets at the end with their observational parameter specified. There are
+many MWS Run 1b targets with varying priorities, and we include only one as a representative
+example of its relative priority.\footnote{The entire list of priorities is outlined in the targetmask yaml file: \url{https://github.com/desihub/desitarget/blob/main/py/desitarget/data/targetmask.yaml}.}
+
+\begin{deluxetable}{l||l||l}
+\tablecaption{Table of target priorities in DESI Run 1a and Run 1b. Targets are grouped by observing program, and ordered by priority within each group. This table includes all main parent classes for the \dark~and \bright~time surveys, with the exception of the MWS targets, for which only a smaller representative sample is included. Some additional secondary target and the target of opportunity priorities are also included. See the main text for a description of acronyms. Generally, Run 1a targets are allowed to appear on Run 1b tiles, but Run 1b targets are not allowed to appear on Run 1a tiles. Run 1b only targets are denoted with an asterisk in the target name. \label{table:priority}}
+\tablehead{
+\colhead{Target Name} & \colhead{Priority} & \colhead{Notes}
+}
+\startdata
+\multicolumn{3}{c}{Main \dark~targets}                        \\ \hline
+\texttt{QSO}                   & 3400     &                                \\
+\texttt{LYA\_QSO}              & 3350     & Reobservation of Ly$\alpha$ QSOs  \\
+\texttt{LGE*}                  & 3210     &                                \\ 
+\texttt{LRG}                   & 3200     &                                \\
+\texttt{ELG\_HIP}              & 3200     & Higher priority ELG targets      \\
+\texttt{ELG\_LOP}              & 3100     & Default priority ELG targets       \\
+\texttt{ELG\_VLO}              & 3000     & Lower priority ELG targets  \\ \hline
+\multicolumn{3}{c}{Representative \dark~secondary targets}         \\ \hline
+\texttt{STRONG\_LENS}          & 4000      & Gravitational lenses          \\
+\texttt{QSO\_RED}              & 3400      & Dust reddened quasars             \\ \hline
+\multicolumn{3}{c}{Main \bright~targets}                      \\ \hline
+\texttt{MWS\_WD}               & 2998     & White Dwarf targets            \\
+\texttt{BGS\_BRIGHT}           & 2100     &                                \\
+\texttt{BGS\_FAINT}            & 2000     &                                \\
+\texttt{MWS\_STREAM\_PM2*}     & 1680     & Representative stream target   \\
+\texttt{MWS\_BROAD}            & 1400     & General stars                  \\ \hline
+\multicolumn{3}{c}{Representative \bright~secondary targets}       \\ \hline
+\texttt{DWF\_BRIGHT\_HI}      & 1990      & Bright dwarves                 \\ \hline
+\multicolumn{3}{c}{Representative \backup~targets}                      \\ \hline
+\texttt{BACKUP\_DIB}           & 45     &  Diffuse interstellar bands      \\
+\texttt{BACKUP\_GIANT}         & 35     & Giant candidates                 \\
+\texttt{BACKUP\_BRIGHT}        & 30     & Bright Gaia backups              \\
+\texttt{BACKUP\_FAINT}         & 20     & Faint Gaia backups               \\ \hline
+\multicolumn{3}{c}{All tile targets}                                       \\ \hline
+\texttt{TOO\_HIP}              & 9500     & High priority ToOs             \\
+\texttt{TOO\_LOP}              & 950      & Low priority ToOs              \\ \hline
+\enddata
+\end{deluxetable}
+
+\subsection{Skies and Supplemental Skies}
+Section 4.4 of \cite{2023AJ...TargetselectionPipelineDark} describes in detail the algorithm
+for selecting both SKY and SUPPSKY targets in DESI, but some details on the difference
+between the two is presented here.
+
+The main SKY targets are generated using the Legacy Survey imaging \citep{2019Astron.J....OverviewDESILegacy}. Most
+tiles have SKY targets that are generated using the Legacy Survey DR9, but some additional
+tiles in Run 1b lies outside the DR9 coverage area and instead use DR11 imaging, which covers
+a larger area. The Legacy 
+Survey pipeline, \texttt{legacypipe}, processes data in ``blobs.'' \texttt{desitarget} adapts
+these blobs to pixel maps indicating detection of a source or not. These detection maps
+are dilated and post processed to generate sky locations that are at least some minimum
+distance away from the nearest detected source, given an input requested density of sky
+targets. DESI SKY targets were generated on a grid using a requested density of 18,000 deg$^{-2}$. 
+After this step, \texttt{desitarget} determines estimated photometry for the assigned
+SKY locations from the Legacy Survey imagining and sets any location that falls outside the imaging
+area as a BAD\_SKY. 
+These locations are typically ones missing from the Legacy Survey imaging rather than
+actually having no flux. 
+
+Supplemental Sky targets (SUPPSKY) are necessary because some tiles are either not fully inside 
+the Legacy Survey data release area, or otherwise have no detected Legacy Survey SKY targets.
+SUPPSKY locations are determined by generating random locations corresponding to the requested
+18,000 deg$^{-2}$. Each location is then checked, and any that are within 2$^{\prime\prime}$ of any
+detected \textit{Gaia} sources are removed as valid SUPPSKY locations while the rest are kept.
+
+\subsection{Fiber Assignment Parameters}
+In DESI, for optimal data processing, we require where possible the inclusion
+of calibration targets (both SKY and STANDARD) in each assigned tile. We request
+40 SKY fibers per petal and one SKY fiber per slitblock of 25 fibers
+to provide enough data to accurately
+model the sky emission of a given exposure. The slitblock request 
+is not always possible due to input SKY locations. 
+For STANDARDs, we request ten standard stars on each petal 
+where possible to ensure accurate flux calibration. 
+DESI has 20 ETC fibers on its focal plane, 
+and 5000 POS fibers, split into ten petals (and ten spectrographs).
+
+Although \fiberassign is written to allow multiple tiles to be assigned and optimized over
+simultaneously, for Run 1a and Run 1b of DESI we assign each tile individually. Each night
+every tile is designed ``on the fly,'' during the previous exposure. The 
+tile to be observed is picked by the DESI Next Field Selector (NFS), and we restrict
+each night to a set of entirely non-overlapping tiles. This restriction means 
+that assigned and observed targets can be processed and their current state
+correctly tracked so that \fiberassign's
+internal priority calculation is correct for each tile.
+
+The focal plane state for each night is tracked by \texttt{desimodel}. During day
+time operations the instrument operation team might change the focal plane
+state for the next day's observation. Generally these changes disable fiber positioners
+(that are malfunctioning) or enable fiber positioners (which we believe to be
+now working). Occasionally positioners don't change in state but do
+get moved, which changes the regions of the focal plane to avoid collisions. 
+All of these updates get absorbed into the focal plane model used as input for
+\fiberassign for the next night's observing. See Section 5.13 of \cite{2023AJ...SurveyOperationsDark}
+for more details on the focal plane tracking.
+
+In \fiberassign the focal plane state is loaded using the provided \texttt{RUNDATE} parameter.
+\fiberassign also accepts an \texttt{OBSDATE} parameter, used as a planning date for computing 
+the field rotation of an assigned tile. It is not the \textit{true} time of observation. At the start of DESI Run 1a 
+\texttt{OBSDATE} was fixed at 2022 July 1 for all tiles, and was later changed to one year after the run date. The value
+of \texttt{OBSDATE} used for a given tile is is recorded in the \texttt{FA\_PLAN} keyword of the output header. 
+The field rotation computed by \texttt{fiberassign}
+is therefore approximate but sufficient for determining which targets a positioner can reach.
+When positioning the fibers Platemaker recomputes the transformation for target positions using the actual time of observation.
+
+Stuck positioners deserve particular mention. 
+Because \fiberassign checks whether each stuck positioner happens to fall on a valid SKY location 
+(step 1 of Section \ref{sec:full}), these otherwise unusable fibers supply most of the sky fibers on a typical tile (Table \ref{table:requirements}),
+which frees working positioners for SCIENCE targets.

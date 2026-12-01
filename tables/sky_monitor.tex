@@ -1,0 +1,31 @@
+\startlongtable
+\begin{deluxetable*}{lccp{\tabwidth}}%[!h]
+\tablecaption{Data model for the \texttt{SKY\_MONITOR} HDU of \fiberassign, which contains details for the targets assigned to the 20 ETC positioners. This is similar to the \texttt{FIBERASSIGN} HDU (see Table \ref{table:fiberassign_dm}). \label{table:sky_monitor_dm}}
+% \tablewidth{4\linewidth}
+\tablehead{
+\colhead{Name} & \colhead{Type} & \colhead{Units} & \colhead{Description}
+}
+\startdata
+% \texttt{FIBER}         & int32   &     & Fiber ID on the CCD [0--4999] \\
+% \texttt{LOCATION}      & int32   &     & \parbox[t]{\tabwidth}{Location on the focal plane (\texttt{PETAL\_LOC}$\times$1000 + \texttt{DEVICE\_LOC})} \\
+\texttt{TARGETID}                        & int64   &     & Unique target ID \\
+\texttt{BRICKID}                         & int32   &     & Legacy Surveys brick ID \\
+\texttt{BRICK\_OBJID}                    & int32   &     & Legacy Surveys OBJID on that brick \\
+% \texttt{FA\_TARGET}    & int64   &     & {Targeting bit internally used by \fiberassign (linked with \texttt{FA\_TYPE})} \\
+% \texttt{FA\_TYPE}      & binary  &     & \parbox[t]{\tabwidth}{Bit-code of \fiberassign target type (1 = SCIENCE, 2 = STANDARD, 4 = SKY, 8 = SAFE, 16 = SUPPSKY)} \\
+\texttt{TARGET\_RA}                      & float64 & deg & Target Right Ascension \\
+\texttt{TARGET\_DEC}                     & float64 & deg & Target Declination \\
+% \texttt{FIBERASSIGN\_X} & float32 & mm & Expected CS5 X location on focal plane \\
+% \texttt{FIBERASSIGN\_Y} & float32 & mm & Expected CS5 Y location on focal plane \\
+\texttt{BRICKNAME}                       & char[8] &     & Legacy Surveys brick name \\
+\texttt{FIBERSTATUS}                     & int32   &     & Fiber status mask \\
+% \texttt{PETAL\_LOC}    & int16   &     & Petal location [0--9] \\
+% \texttt{DEVICE\_LOC}   & int32   &     & Device location on focal plane [0--523] \\
+\texttt{PRIORITY}                        & int32   &     & Assignment priority \\
+\texttt{SUBPRIORITY}                     & float64 &     & Assignment subpriority [0--1] \\
+\texttt{FIBERFLUX\_\{G, R, Z\}}  & float32 & nanomaggy & \{$g$, $r$, $z$\}-band object model flux for $1^{\prime\prime}$ seeing and $1.5^{\prime\prime}$  diameter fiber \\
+%\texttt{FIBERFLUX\_R}  & float32 & nanomaggy & Flux in $r$-band \\
+%\texttt{FIBERFLUX\_Z}  & float32 & nanomaggy & Flux in $z$-band \\
+\enddata
+\tablecomments{In addition to the columns listed here, this HDU includes the columns \texttt{LOCATION}, \texttt{FIBER}, \texttt{PETAL\_LOC}, \texttt{DEVICE\_LOC}, \texttt{FA\_TARGET}, \texttt{FA\_TYPE}, \texttt{FIBERASSIGN\_X}, and \texttt{FIBERASSIGN\_Y} from Table \ref{table:fassign}.}
+\end{deluxetable*}

@@ -1,0 +1,416 @@
+\section{Description of the Algorithm} \label{sec:general_algo}
+
+\subsection{Terminology Used}
+While the \fiberassign \textit{algorithm} was initially designed to be survey independent, 
+much of the terminology used is based on the design of the DESI survey, instrument, and
+focal plane. In this section we will outline some of this terminology and how
+it is used in the \fiberassign software.
+
+\subsubsection{Focal Plane}\label{sec:focalplane}
+
+\fiberassign takes as input a model of the focal plane.
+The model needs to contain the center coordinate and allowed reach of each fiber positioner. 
+For this purpose, \fiberassign assumes that,
+like each DESI fiber positioner, the positioner has two arms that can rotate through two
+separate allowed angular ranges. Internally, these two arms are referred to as the ``theta''
+and ``phi'' arms, where the theta arm is connected to the focal plane and the phi arm
+is connected to the end of the theta arm.
+This model of the focal plane must also define disallowed
+regions like petal boundaries or static obstructions. 
+We refer to these disallowed regions collectively as keep-out zones. 
+In DESI the static keep-out zones are the petal boundaries and the ten guide, focus, and alignment (GFA) cameras (see Appendix \ref{appendix:datamodel}).
+A minimum buffer distance 
+between a positioner and any other boundary (which may be another positioner or may
+be one of these static obstacles) must be included. This buffer distance is used to avoid collisions
+between two adjacent fiber positioners.
+
+Additionally, the focal plane model needs to include subdivisions based on 
+the DESI focal plane.
+It is expected that the focal plane of the
+instrument is arranged into ``petals,'' which are subdivisions of the focal plane. 
+Note that for \fiberassign these petals need not \textit{actually} be shaped like a DESI petal, as long as the 
+subdivision exists. \fiberassign also requires that each fiber be assigned to a specific slit
+block, where a slitblock represents a sub-petal division. 
+The slitblock coarsely encodes a fiber's position in a spectrograph in much the same way a petal coarsely encodes a fiber positioner's position
+on a focal plane.
+For example, the DESI focal plane has ten wedge-shaped petals of 500 fibers
+each, where each petal feeds down to its own spectrograph. Each spectrograph has 20
+slitblocks \citep{2022Astron.J....OverviewInstrumentationDark, 2023Astron.J....RoboticMultiobjectFocal}. 
+
+In addition, \fiberassign requires fibers to be labeled either ``POS'' (positioner) or
+``ETC'' (Exposure Time Calculator). POS fibers are the bulk of fibers
+and are fibers expected to be used for science. ETC fibers
+do not feed to the spectrograph instrument but instead feed to the sky monitor and the
+associated ETC software, which
+is used to determine when to terminate an exposure based on signal received. See
+Section 5.7 of \cite{2023AJ...SurveyOperationsDark} for 
+an in depth description of the DESI ETC. If any fiber positioners are inoperable for any reason, this must
+be included in the focal plane model as well. We will refer to these inoperable fibers
+as ``stuck'' fibers.
+
+\begin{figure*}%[ht!]
+\includegraphics[width=\textwidth]{plots/focalplane.pdf}
+\caption{The DESI focal plane, with each fiber color coded by which slitblock it feeds into. The DESI focal plane consists of ten petals, with twenty slitblocks on each petal. There are ten colors here,
+so two slitblocks on each petal use the same color. Two fiber positioners on each petal, along the outside edge, are bright red and are the ETC positioners. These 20 positioners do not feed into the fiber slitblocks, and instead feed directly to the sky monitor (see Section 2.2.1 of \cite{2022Astron.J....OverviewInstrumentationDark} for more details).
+Two insets show fiber positioners and their patrol regions, both with the potential for collisions. The smaller polygon is the outer $\phi$ arm, and the larger polygon is the inner $\theta$ arm that spins about the central axis of the positioner. The top left inset shows the potential for a phi-theta collision, where fiber 7340 could rotate clockwise and collide with 7319. The bottom right inset shows potential for a phi-phi collision, where a counter clockwise rotation of fiber 1340 would cause a collision with fiber 1319. 
+\label{fig:focal_plane}}
+\end{figure*}
+
+The DESI focal plane is depicted in Figure \ref{fig:focal_plane}. The figure shows the petal
+divisions, with each of the ten DESI petals being roughly triangular in shape and meeting
+at the center of the focal plane. Each petal has 500 fibers that are colored by which 
+slitblock they belong to. Note that there are twenty slitblocks per petal but only
+ten colors; slitblocks are generally close to contiguous so two slitblocks of the same
+color can be disambiguated by their spatial separation. The two bright red fibers along
+the outer edge of each petal are the 20 ETC positioners. Two inset panels zoom
+in on the positioners in two separate regions of the focal plane. Both panels focus on a positioner,
+showing the theta and phi arms of the positioner. The circle around the positioner is the
+accessible region to the fiber, referred to as the patrol region. On the DESI focal 
+plane there are two potential collisions: between two phi arms and between a phi and a theta arm.
+The top left panel shows a potential phi-theta collision: if fiber 7340 rotates clockwise its
+theta arm would collide with fiber 7319's phi arm. The bottom right panel shows a potential
+phi-phi collision between fiber 1340 and 1319 that would be caused by a counter clockwise rotation 
+of fiber 1340.
+
+\subsubsection{Targets} \label{sec:targets}
+In this work we refer to ``targets'', which can broadly be understood as any
+location on the sky for which we would like to acquire an exposure. As an example, these
+locations can be galaxies or stars for science goals or blank sky and standard stars for calibration.
+\fiberassign itself
+ categorizes targets as five possible types: SCIENCE, STANDARD, SKY, SUPPSKY 
+(supplemental skies) and SAFE. 
+SCIENCE targets are objects used for any DESI science goals. 
+A STANDARD target is a star
+used for flux-calibrating the exposure. SKY and SUPPSKY are locations on the sky
+known to be free of other objects, which 
+can safely be used to acquire spectra of the sky's atmospheric emission. Internally, SKY and
+SUPPSKY targets are both considered sky targets but are determined using two different catalogs
+in the DESI pipeline.
+SAFE targets are used to denote
+locations on the sky that \fiberassign should use to safely place fibers when nothing of use
+can be assigned. They are not
+good for SKY spectra, but are SAFE because they are away from bright objects that might 
+saturate the detector.
+
+The SKY, SUPPSKY,
+and STANDARD target classes will be referred to as ``calibration targets''
+and are used when processing the taken exposure. \fiberassign has an optional
+tunable input of how many of these targets to assign per petal and per slitblock.
+These two settings are not mutually exclusive. 
+If passed, \fiberassign will attempt to assign as many of each target type as possible
+up to the input without exceeding it. 
+In the absence of calibration requirements
+\fiberassign will try to assign as many of those target classes as possible
+with a small caveat detailed in Section \ref{sec:force_assign}.
+
+\fiberassign target-types are not mutually exclusive, and it is not uncommon for 
+some targets that are labeled STANDARD to also be considered SCIENCE targets for stellar
+science. However, \fiberassign \textbf{does} require that every single input target belong
+to \textbf{at least one} of these classes. \fiberassign also requires that each target
+be uniquely identified by a TARGETID, and strictly enforces that there are no duplicate
+targets through this value.
+
+We also refer in this work to a ``tile.'' A tile in the context of \fiberassign is a full 
+time and space description of the focal plane. 
+It is a single pointing of the telescope,
+defined by the celestial right ascension and declination of the center of the focal plane, 
+and is associated with three dates: a run date, which selects the focal
+plane state, a planning date, which is the date assumed used by 
+\fiberassign to compute the field rotation and the related focal plane coordinates (\texttt{FIBERASSIGN\_X}, \texttt{FIBERASSIGN\_Y}). 
+Note that this date, while referred to by \fiberassign as the ``observation date'', is distinct from the true observation date used by 
+Platemaker at the time of observation to convert celestial coordinates to a more accurate field rotation and 
+focal plane coordinates (\texttt{FIBER\_X}, \texttt{FIBER\_Y}) used during the observation.
+
+\subsubsection{Coordinates} \label{sec:coordinate}
+
+\fiberassign operates on fiber and target positions in (x, y) coordinates in the focal plane. 
+The core algorithm will assign targets to fibers and vice versa based 
+solely on these two-dimensional positions. Typically, the celestial coordinates are given as 
+right ascension ($\alpha$) and declination ($\delta$). 
+
+\texttt{desimeter}\footnote{\url{https://github.com/desihub/desimeter}} provides helper functions that 
+transform the celestial coordinates to the required focal plane (x, y) coordinates, assuming the DESI focal plane. 
+The DESI (x, y) focal plane coordinate system is referred to as the ``CS5'' coordinate system
+and defines positive $x$ as pointing towards the sky west direction while positive $y$ points
+towards the sky north direction.
+In DESI the focal plane is slightly curved, so the (x, y) coordinates 
+lie along the curved surface of this focal plane. \fiberassign accounts for such issues in its coordinate conversion.
+The DESI CS5 coordinates are outlined in more detail in \cite{2023Astron.J....RoboticMultiobjectFocal} (Figure 10) and \cite{2023Astron.J....AstrometricCalibrationPerformance}.
+
+\subsection{Problem Definition and Inputs}
+Using the defined terminology, we refer to the ``fiber assignment problem'': given a 
+set of potential targets and a tile (or a list of tiles), which fiber gets assigned to which target
+(if any)? This is the core task that \fiberassign is designed to solve.
+
+% In mathematical nomenclature, the fiber assignment problem can be seen 
+% as a similar problem to the optimal facility location problem, which asks what the optimal
+% location of a set of facilities is to fulfill some prior criterion. A common example
+% asks where to place a limited set of hospitals to maximally serve a community of people.
+% To extend the analogy, the set of fiber positioners is the set of hospitals and the set
+% of possible targets are potential communities to serve.
+% The fiber assignment problem is a specialized version of this class of problem with the
+% following parameters:
+% \begin{enumerate}
+%     \item The location of each positioner is restricted to a localized area.
+%     \item Each positioner is allowed to serve only one target.
+%     \item The ``cost'' of moving each positioner to a given target is free. 
+% \end{enumerate} 
+
+% We stress that knowledge of this field is not necessary
+% for this work; we include this to place the work in mathematical context.\footnote{There may be reparameterizations of other 
+% facility location problems that bring them into close similarity to the fiber assignment problem, 
+% but that analysis is not considered here. 
+% Indeed, the fiber assignment constraints place the fiber assignment problem in close alignment with the general \textit{assignment problem}. We recommend \cite{1998EuropeanJournalofOperationalResearch...StrategicFacilityLocationa} for a broad overview
+% of the field of solutions to the facility location problem.} 
+
+In order to be able to solve this problem it is necessary to assign to each
+target a priority value which defines the value of assigning a fiber to that
+target. In DESI, we assign the priority value by DESI target-type, where every target of a
+given type (for example, every unobserved quasar) gets the same priority value. 
+\fiberassign also takes in an additional variable defining how
+many \textit{more} observations are requested of a target, which is used both to disambiguate
+targets but also to determine when a target should be assigned. Targets with no more
+requested observations are assigned last. %, to prioritize a breadth first approach.
+
+In cases where a fiber
+can reach two targets of the same priority value, and which have the same number
+of remaining observations, we need a deterministic way to disambiguate
+between the targets. To remedy this situation, \fiberassign also requires a subpriority value.
+This value is nominally set in DESI as a random uniform number between zero and one. In
+principle any value is allowed, but values that do not lie between zero and one would
+have the effect of changing the priority ordering of input targets, as both the priority 
+and number of remaining observations are both integers. 
+
+Using these three values (the priority, subpriority, and number of remaining observations), 
+every target has an internal \fiberassign \textit{full priority}
+given by
+\begin{equation} \label{eq:priority}
+    P_{f} = 100 * P_{in} +  N_{remain} + S,
+\end{equation}
+where $P_{in}$ is the input priority, $S$ is the subpriority, and $N_{remain}$ is the number of
+remaining requested observations for a target. In DESI, most targets have 1 requested observation, with
+some targets requesting 4 and only rarely numbers above that.
+% For example, a target with $P_{in} = 3200, N_{remain}=3, S=0.45$
+% would have $P_f = 320003.45$. 
+There is no upper bound on priorities, and priorities are allowed to be negative.
+A target with a higher full priority will be preferred over a target with a lower full priority 
+value. In practice negative values are used for calibration targets, which are assigned separately
+from science targets. 
+
+\fiberassign has both single tile and multiple tile operating modes. Single tile
+mode assigns each tile independently of any other tile that might be assigned.
+\fiberassign's multitile mode performs
+additional optimization steps that optimize assignments across overlapping tiles, 
+assigning all input tiles in one function call. For clarity, the following sections
+describe \fiberassign operating in single tile mode as it is used in DESI.
+We reserve a more in depth discussion of the differences for Appendix \ref{app:multitile}.
+Note that multitile mode is enable automatically whenever more than one tile is passed to 
+\fiberassign, so all mocks and reruns of \fiberassign mus explicitly disable multitile mode
+or assign tiles one at a time.
+
+A summary table of the minimum inputs to \fiberassign is given in Table \ref{table:finputs}. The table
+is organized by which category each input falls into, with categories linked to the sections that
+explain those inputs in more detail. For the tunable parameters, the DESI default values are included
+for comparison. Target type is generally not passed in directly to \fiberassign, instead the DESI
+frontend code derives it from a 
+variety of DESI targeting columns (this procedure will be explained in more detail in Section \ref{sec:targ_and_prior}),
+but regardless of input form some value indicating target type is required. 
+
+Sections \ref{sec:free_assign} and \ref{sec:force_assign}
+describe individual steps of the algorithm assuming general target lists
+and parameters. In Section \ref{sec:full} we outline the full algorithm from 
+start to finish, which repeats some of these steps for different target-types
+and subsets of the full target list to generate the full fiber assignment.
+
+\input{tables/inputs}
+
+
+\subsection{Free Assignment of Available Fibers} \label{sec:free_assign}
+To solve the fiber assignment problem we use a straightforward priority based assignment
+algorithm.
+We start by computing the \fiberassign full priority
+given by Eq.~\ref{eq:priority} for all targets observable by a tile. The set of targets is ordered
+by full priority, from largest to smallest. Each target is associated with a list of
+fibers that have the ability to reach that target, and for efficiency we drop any targets
+that cannot be accessed by any fibers (which may occur if a target is near an exclusion zone). 
+
+To assign fibers to targets, we proceed down the list of targets from highest to lowest
+priority, assigning to the target the nearest positioner as long as:
+\begin{enumerate}
+    \item This positioner is not already assigned to a target.
+    \item Assigning this positioner to this target does not collide with an already assigned fiber or a keep-out zone.
+    \item Assigning this positioner does not exceed any calibration target requirements.
+\end{enumerate}
+
+Generally this step assigns many but not all positioners to targets. Some positioners may
+have no targets available, in which case the positioner is left unassigned
+at the end of this step (but it is important to note it may be assigned in a later
+step). Some positioners also have only a few targets available, and those targets are either 
+assigned to a neighboring positioner or those targets are unassignable because doing so would
+cause a collision, in which case that positioner
+will also be left unassigned. \fiberassign checks for collisions by calculating the required theta
+and phi positions of the positioner to reach a given target and checking the positioners final 
+polygon against potential collisions (e.g. boundaries, other positioners, GFAS).
+
+This algorithm can be described as greedy:
+% The algorithm is naive because it solves the problem
+% in the most straightforward manner: attempt to assign as many high priority targets as possible with
+% minimal other considerations. 
+at each step of the list iteration it assigns the most immediately
+optimistic choice, that is, the highest priority target to the \textit{nearest} positioner. We make this distinction explicit here
+to emphasize the decision on how fibers are assigned targets. An example of a slightly less greedy algorithm
+is one that would include a heuristic to determine if assigning one high priority target to a positioner blocks two lower
+targets from being assigned to two positioners that might have a higher combined priority. This version would
+be less greedy as it attempts to increase its total priority beyond the current scheme. Note
+that this greedy algorithm does not, in general, maximize the total priority of the entire
+assignment. 
+
+
+\subsection{Force Assignment of Calibration Targets to Fibers} \label{sec:force_assign}
+The free assignment process only selects
+fiber assignments based on priority value. When we require a certain number of 
+calibration targets, namely STANDARD or SKY (SUPPSKY being considered as SKY), the greedy priority-first
+assignment may not have met these requirements. 
+% When requirements \textit{are} met 
+% the algorithm does not proactively assign beyond that limit.
+
+In order to fulfill these requirements we reassign some positioners, removing their original
+assignment and assigning a new target to a positioner. For each calibration target-type we consider the list of targets to be 
+force-assigned, and generate the associated list of positioners for which
+those targets are available. We then order this list of positioners from lowest
+to highest priority of the targets already assigned to each positioner, considering only
+positioners that have SCIENCE only targets assigned. We
+iterate over this list as long as the required number of the current calibration target remains unmet. 
+If both slitblock and petal requirements are input, slitblock 
+requirements are checked first, as the smaller subdivision makes those more restrictive.
+For each positioner, we remove (or ``bump'') the already assigned target and assign a new target as long
+as the following two conditions are true:
+\begin{enumerate}
+    \item There is at least one calibration target accessible to this positioner, when considering the keep-out zones of the already assigned surrounding positioners.
+    \item Assigning the new target to this positioner would help fulfill any of the currently unfulfilled requirements, without going over.
+\end{enumerate}
+
+In some cases it is possible that there are multiple calibration targets accessible to the considered 
+positioner, in which case %the same delineation as Section \ref{sec:free_assign} is applied:
+we assign the highest priority accessible target to that positioner.
+
+\subsection{Full Algorithm} \label{sec:full}
+
+
+Given the constituent steps we can now write down the full algorithm. We start by determining
+the target-type of each target. The positions of those targets in ($\alpha$, $\delta$)
+are converted to the curved focal plane (x, y) coordinates 
+given the focal plane model for the given tile (if necessary), and all subsequent steps are performed
+in (x, y) coordinates. This coordinate conversion uses the time of observation to perform parallax and proper motion corrections
+and atmospheric distortion correction (the latter performed at the estimated hour angle and declination of the middle 
+of the exposure).
+
+We then proceed through the following steps:
+\begin{enumerate}
+    \item Check the position of stuck fibers and if any serendipitously land on an acceptable SKY location generate an on-the-fly TARGETID indicating as such.\footnote{These are unique TARGETIDs that are not linked to a specific target, but encode the on-sky location of the fiber and its ``stuck'' status, see 3.3.2 of \cite{2023AJ...TargetselectionPipelineDark}.} Count these targets when checking if we meet the required number of SKY calibration targets. 
+    \item Compute the full priority of all targets using Eq.~\ref{eq:priority}.
+    \item Assign SCIENCE targets that have $N_{remain} > 0$ to all available positioners.
+    \item Assign STANDARD targets to all remaining available positioners, considering the per petal goal.
+    \item Assign SKY targets to all remaining available positioners, considering the per slitblock goal.
+    \item Assign SKY targets to all remaining available positioners, considering the per petal goal.
+    \item Assign SUPPSKY targets to all remaining available positioners, considering the per slitblock goal.
+    \item Assign SUPPSKY targets to all remaining available positioners, considering the per petal goal.
+    \item Force assign STANDARD targets, if necessary to meet requirements
+    \item Force assign SKY targets, if necessary to meet requirements
+    \item Force assign SUPPSKY targets, if necessary to meet requirements
+    \item Assign SCIENCE targets, allowing $N_{remain} == 0$, to all remaining available positioners.
+    \item Assign STANDARD targets, with no limit, to all remaining available positioners.
+    \item Assign SKY targets, with no limit, to all remaining available positioners.
+    \item Assign SUPPSKY targets, with no limit, to all remaining available positioners.
+    \item Assign SAFE targets to all remaining available positioners.
+    \item Assign SKY targets to available ETC positioners with no limit.
+    \item Assign SUPPSKY targets to available ETC positioners  with no limit.
+    \item Assign SAFE targets to available ETC positioners.
+    
+\end{enumerate}
+
+\begin{figure}%[ht!]
+\plotone{plots/flow_no_redist.pdf}
+\caption{A flowchart visually encoding the steps of Section \ref{sec:full}. The flow starts at the top and moves towards the bottom. 
+Inside each step the flow of target-type assignment flows clockwise starting at the top left, for example, the second block from top means that 
+SCIENCE targets (excluding $N_{remain} = 0$) are freely assigned first, followed by STANDARDs, then SKY, then SUPPSKY. When appropriate, STANDARD, SKY and SUPPSKY assignment considers any required numbers of calibration targets. Steps are color coded by which section they correspond to algorithmically, in addition to the section number being enumerated in the corner of the block.
+\label{fig:flowchart}}
+\end{figure}
+
+Steps 17--19 are the only steps that specifically assign to ETC positioners, all other steps
+assign to POS positioners. We would also like to note that the first time SCIENCE targets are assigned, in Step 3, we disallow all targets that
+have $N_{remain} = 0$ with the goal of assigning targets that are not complete first. We relax this requirement in step
+12, where any free positioners are now allowed to be assigned to these targets.
+
+The steps of this section are laid out visually in the flow chart of Figure \ref{fig:flowchart}.
+Flow proceeds from top to bottom in terms of sub-algorithm, and clockwise from top left in terms of target-type assignment
+within that algorithm. For example, steps 3--8 are encoded in the single block on the second row. Blocks are color
+coded by which section they correlate with, with the section number additionally enumerated in the corner of the block.
+
+\subsection{Outputs}
+
+\begin{deluxetable*}{lccp{\tabwidth}}%[ht!]
+\tablecaption{Data model for the raw output of \fiberassign, before any catalog postprocessing. Where relevant, the DESI specific value ranges are noted. In practice the output of these rows would depend on the instrument configuration input to \fiberassign. \fiberassign outputs two versions of this table: one including all rows for all \textit{assigned} targets, which will have the same length as the total number of positioners, and one that includes only the first three rows (\texttt{TARGETID}, \texttt{LOCATION}, \texttt{FIBER}) for all \textit{possible} assignments. \label{table:fassign}}
+\tablehead{
+\colhead{Name} & \colhead{Type} & \colhead{Units} & \colhead{Description}
+}
+\startdata
+\texttt{TARGETID}                & int64   &         & Unique target ID \\
+\texttt{LOCATION}                & int32   &         & Location on the focal plane (In DESI: \texttt{PETAL\_LOC}$\times$1000 + \texttt{DEVICE\_LOC}) \\
+\texttt{FIBER}                   & int32   &         & Fiber ID on the CCDs (In DESI: [0--4999]) \\
+\texttt{PETAL\_LOC}              & int16   &         & Petal location (In DESI: [0--9]) \\
+\texttt{DEVICE\_LOC}             & int32   &         & Device location on focal plane (In DESI: [0--523]) \\
+\texttt{DEVICE\_TYPE}            & char[3] &         & Device type (POS or ETC) \\
+\texttt{LAMBDA\_REF}             & float32 & \AA     & Requested wavelength at which targets should be centered on fibers \\
+\texttt{FA\_TARGET}              & int64   &         & Targeting bit internally used by \fiberassign (in DESI, a copy of \texttt{DESI\_TARGET}) \\
+\texttt{FA\_TYPE}                & uint8   &         & Bitmask of \fiberassign target-type (1 = SCIENCE, 2 = STANDARD, 4 = SKY, 8 = SAFE, 16 = SUPPSKY) \\
+\texttt{FIBERASSIGN\_X}          & float32 & mm      & Target's calculated CS5 X location used by \fiberassign. \\
+\texttt{FIBERASSIGN\_Y}          & float32 & mm      & Target's calculated CS5 Y location used by \fiberassign. \\
+% \texttt{TARGET\_RA}                      & float64 & deg & Target Right Ascension \\
+% \texttt{TARGET\_DEC}                     & float64 & deg & Target Declination \\
+\enddata
+\end{deluxetable*}
+
+\fiberassign's raw output is, at basic level, a linking between a positioner and a target. The positioners 
+are delineated by their unique location on the focal plane while targets are disambiguated by their
+unique TARGETID. \fiberassign includes as part of its output some of the internal values used by its processing, including the 
+\fiberassign target-type (SCIENCE, STANDARD, SKY, SUPPSKY) for a given target and the \fiberassign (x, y) coordinates.
+
+Targets input to \fiberassign fall into three categories: assigned targets, targets with at least one potential
+assignment, and targets with no possible assignments. A target
+is considered as having a potential assignment if it lies within the patrol radius of at least
+one positioner and assigning a positioner to that target would not cause a collision with a static
+keep-out zone\footnote{Note that the potential assignment calculation does not consider adjacent positioners unless
+one of them is stuck and thus immovable.}.
+The assigned targets are a subset of targets with at least one potential assignment. 
+Targets in the third category, with no possible assignments, are not included in the \textit{output} of
+\fiberassign.
+
+Table \ref{table:fassign} describes the data model of the \fiberassign output, which comes
+in three tables roughly corresponding to the three categories of target. All \textit{assigned}
+targets receive all columns detailed in the table, representing a mapping between an assigned positioner
+and a target and including some internal target details. The set of all potential positioner/target
+pairs is a table of only
+the first three columns: \texttt{TARGETID}, \texttt{LOCATION} and \texttt{FIBER}. The set of 
+all targets that have \textit{at least one} potential assignment makes up the third
+output table of \fiberassign and includes the \texttt{TARGETID}, \texttt{FA\_TARGET}, \texttt{FA\_TYPE} columns.
+
+
+The \fiberassign output tables are saved to a FITS \citep{2010A&A...DefinitionFlexibleImage} file with multiple HDUs.
+In DESI we post-process this FITS file, and concatenate some input
+target catalog data to the \fiberassign output. For example, we add DESI specific targeting information to the table of 
+assigned positioners for each assigned target.
+In Appendix \ref{appendix:datamodel} we provide the full data model of all 5 HDUs in the output FITS file
+generated by \fiberassign for the DESI assignments, where some columns are a subset outlined here and the remainder
+are included from DESI targeting catalogs.
+
+The output FITS file is passed to PlateMaker after assignment. PlateMaker uses the mapping between 
+fiber positioner locations and the chosen targets to determine which movements are necessary to center
+the target in the fiber. For this purpose it requires the \texttt{PETAL\_LOC}, \texttt{DEVICE\_LOC} columns output
+from fiberassign (which assign a target to a given fiber positioner), 
+plus the \texttt{TARGET\_RA}, \texttt{TARGET\_DEC}, \texttt{TARGET\_RA\_IVAR}, \texttt{TARGET\_DEC\_IVAR}, 
+\texttt{PLATE\_RA}, \texttt{PLATE\_DEC}, \texttt{PMRA\_RA}, \texttt{PMRA\_DEC}, \texttt{PMRARA\_IVAR}, and \texttt{PMRADEC\_IVAR}
+columns associated with that target and propagated from the input DESI targeting catalogs.\footnote{These columns are documented in Appendix \ref{appendix:datamodel}.} 
+Note that PlateMaker does not use the \texttt{FIBERASSIGN\_X} or \texttt{FIBERASSIGN\_Y} columns to determine
+the position of the target on the focal plane. Platemaker performs its own coordinate conversion for 
+calculating positioner movements.

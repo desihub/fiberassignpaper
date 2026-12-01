@@ -1,0 +1,48 @@
+\startlongtable
+\begin{deluxetable*}{lccp{\dimexpr\textwidth-300pt\relax}}
+\tablecaption{Data model for the \texttt{GFA\_TARGETS} HDU of \fiberassign. This is an input of all possible targets that can be used by the GFA cameras. \label{table:gfa_targ_dm}}
+\tablehead{
+\colhead{Name} & \colhead{Type} & \colhead{Units} & \colhead{Description}
+}
+\startdata
+\texttt{RELEASE}                         & int16   &     & Legacy Surveys release number \\
+\texttt{TARGETID}                        & int64   &     & Unique target ID \\
+\texttt{BRICKID}                         & int32   &     & Legacy Surveys brick ID \\
+\texttt{BRICK\_OBJID}                    & int32   &     & Legacy Surveys OBJID on that brick \\
+\texttt{TARGET\_RA}                      & float64 & deg & Target Right Ascension \\
+\texttt{TARGET\_DEC}                     & float64 & deg & Target Declination \\
+\texttt{TARGET\_RA\_IVAR}  & float32 & deg$^{-2}$ & Inverse variance of \texttt{TARGET\_RA} \\
+\texttt{TARGET\_DEC\_IVAR} & float32 & deg$^{-2}$ & Inverse variance of \texttt{TARGET\_DEC} \\
+\texttt{MORPHTYPE}                       & char[4] &     & Legacy Surveys morphological type \\
+\texttt{MASKBITS}      & int16   &     & Bitmask from the imaging indicating potential issues \\
+\texttt{FLUX\_\{G, R, Z\}}       & float32 & nanomaggy & Flux in \{$g$, $r$, $z$\}-band \\
+% \texttt{FLUX\_R}         & float32 & nanomaggy & Flux in $r$-band \\
+% \texttt{FLUX\_Z}         & float32 & nanomaggy & Flux in $z$-band \\
+\texttt{FLUX\_IVAR\_\{G, R, Z\}}  & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_\{G, R, Z\}} \\
+% \texttt{FLUX\_IVAR\_R}   & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_R} \\
+% \texttt{FLUX\_IVAR\_Z}   & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_Z} \\
+\texttt{REF\_ID}       & int64   &     & Astrometric catalog reference ID (\texttt{SOURCE\_ID} from Gaia and SGA; built from TYC1, TYC2, TYC3 for Tycho2) \\
+\texttt{REF\_CAT}      & char[2] &     & Reference catalog source for this star \\
+\texttt{REF\_EPOCH}                      & float32 & yr  & Reference catalog reference epoch (eg, 2015.5 for Gaia DR2) \\
+\texttt{PARALLAX}      & float32 & mas & Reference catalog parallax \\
+\texttt{PARALLAX\_IVAR}  & float32 & mas$^{-2}$ & Inverse variance of \texttt{PARALLAX} \\
+\texttt{PMRA}                            & float32 & mas yr$^{-1}$ & Proper motion in the RA direction (including $\cos$DEC) \\
+\texttt{PMDEC}                           & float32 & mas yr$^{-1}$ & Proper motion in the DEC direction \\
+\texttt{PMRA\_IVAR}      & float32 & yr$^{2}$ mas$^{-2}$ & Inverse variance of \texttt{PMRA} \\
+\texttt{PMDEC\_IVAR}     & float32 & yr$^{2}$ mas$^{-2}$ & Inverse variance of \texttt{PMDEC} \\
+\texttt{GAIA\_PHOT\_\{G, BP, RP\}\_MEAN\_MAG} & float32 & mag & Gaia \{G, BP, RP\} band mag \\\texttt{GAIA\_PHOT\_\{G, BP, RP\}\_MEAN\_FLUX\_OVER\_ERROR}  & float32 & & Gaia \{G, BP, RP\} band signal-to-noise \\
+% \texttt{GAIA\_PHOT\_BP\_MEAN\_MAG} & float32 & mag & Gaia BP band mag \\
+% \texttt{GAIA\_PHOT\_BP\_MEAN\_FLUX\_OVER\_ERROR} & float32 & & Gaia BP signal-to-noise \\
+% \texttt{GAIA\_PHOT\_RP\_MEAN\_MAG} & float32 & mag & Gaia RP band mag \\
+% \texttt{GAIA\_PHOT\_RP\_MEAN\_FLUX\_OVER\_ERROR} & float32 & & Gaia RP signal-to-noise \\
+\texttt{GAIA\_ASTROMETRIC\_EXCESS\_NOISE} & float32 & & Gaia astrometric excess noise \\
+\texttt{URAT\_ID}        & int64   &     & URAT ID \\
+\texttt{URAT\_SEP}       & float32 & arcsec & Distance separation to the URAT coordinates \\
+\texttt{GAIA\_PHOT\_G\_N\_OBS} & int32 & & Gaia G band number of observations \\
+\texttt{HPXPIXEL}        & int64   &     & HEALPixel containing GFA target \\
+\texttt{GFA\_LOC}        & int16   &     & Covered GFA identifier \\
+\texttt{GUIDE\_FLAG}     & int16   &     & GUIDING bitmask \\
+\texttt{FOCUS\_FLAG}     & int16   &     & FOCUS bitmask \\
+\texttt{ETC\_FLAG}       & int16   &     & ETC bitmask \\
+\enddata
+\end{deluxetable*}

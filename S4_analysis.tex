@@ -1,0 +1,206 @@
+
+
+\section{Analysis} \label{sec:analysis}
+The DESI Survey is planned to run for a total of eight years: a five year
+original set of tiles defined as Run 1a, and an extension set of tiles denoted
+Run 1b (which started before we completed all Run 1a tiles to maintain survey efficiency). 
+% The DESI footprint has evolved over time: Run 1a was expanded to include additional southern
+% area in Fall 2024, and in Winter of 2025 the Run 1b tiles were added covering the original footprint.
+% Run 1b tile observation is still ongoing, but all Run 1a tiles are complete.
+For this analysis
+we consider \textit{all} tiles (both Run 1a and Run 1b) observed from the start of the main survey (on May 14, 2021) until the end of
+Run 1a (on April 14, 2026), which corresponds with the dataset to be released
+in the forthcoming Data Release 3. This dataset includes 10161 \dark, 7255 \bright, 1404 \texttt{DARK1B} and 1160 \texttt{BRIGHT1B}
+tiles.
+
+
+\subsection{Assignment Statistics}
+
+\input{tables/completeness_no_y}
+
+Using the generated fiber assignment files from Run 1a, we compile the completeness
+statistics for the parent target classes: \texttt{LRG},  \texttt{ELG},  \texttt{QSO},  \texttt{LGE},
+\texttt{BGS\_ANY}, and \texttt{MWS\_ANY}. For the \texttt{MWS} targets we report all \texttt{MWS} subtypes as a single value
+for clarity. For \texttt{BGS} targets we report both the complete set of targets (\texttt{BGS\_ANY}) as well as two subdivisions based on target magnitude (\texttt{BGS\_BRIGHT}, \texttt{BGS\_FAINT}). DESI large scale structure analysis splits the \texttt{ELG} class
+into subsamples; these received different priorities on assignment and we split them here as well.
+\texttt{LGE} are Run 1b only targets, and can only be observed on Run 1b tiles. We define the completeness
+as the number of targets assigned to a fiber divided by the total number of targets that have at least one potential assignment throughout
+the entire five years.
+The completeness results are reported in Table \ref{table:completeness}. Compare the completeness to Table \ref{table:priority},
+validating that the priority based scheme ensures that higher priority targets achieve their efficiency goals more quickly than
+lower priority targets with the latter ``catching up'' the longer the survey runs.
+
+It is important to note that the number of assignable targets
+reported are the number of targets
+\textit{targeted} as that class without reference to any post-observation classification
+results. Reporting this number
+this way is motivated by the fact that the full priority input to \fiberassign is set 
+based only on the input target class.
+These target classes are not generally mutually exclusive, and some objects targeted
+as one class might be targeted as another. In that case, a target receives the priority
+corresponding to the highest priority of all classes it is targeted as. 
+
+\texttt{QSO} targets are an exception and do not generally follow this
+scheme. As noted in Section \ref{sec:targ_and_prior}, in DESI some \texttt{QSO} targets 
+are requested to have more than one observation. In more detail, \texttt{QSO}s
+that receive (from the DESI redshift estimation pipeline) a
+confident quasar classification with a redshift greater than 2.1 after their first exposure
+are requested to have at least four
+total exposures (and by necessity at least four fiber assignments). This number of requested exposures
+was raised to six when Run 1b was started. These targets are considered as ``Lyman-$\alpha$'' quasars (\texttt{Ly$\alpha$ QSO}): quasars
+that are high enough redshift for the Lyman-$\alpha$ forest to be visible in the DESI spectrograph.
+These targets are then moved to a new priority level
+slightly below an unobserved \texttt{QSO} target, but more than the ``done'' targets, ensuring that they
+will be prioritized for re-observation over observation of new targets of other target-type. 
+There are some additional mid-redshift \texttt{QSO} targets that are allowed an additional
+observation after the first, but lower priority than other target classes. In general,
+\texttt{QSO} targets are the only targets whose input to \fiberassign is affected by results of the actual observation.
+The priority update procedure is outlined in more detail in Section 6.3.3 of \cite{2023AJ...SurveyOperationsDark}; see
+Table \ref{table:priority} for a comparison of the \texttt{Ly$\alpha$ QSO} target priority
+relative to the other \dark~target-types.
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{plots/qso_assignments.pdf}
+\caption{ Histogram of number of \texttt{QSO} targets confirmed with redshift greater than 2.1 and the number of total assignments they through the end of Run 1a. Each number of assignments has three bars corresponding to the three public data releases of Run 1a. Through DR2 these high redshift quasars were requested to have four total assignments; this number was increased to six with the start of the Run 1b program at the start of year 5 (reflected as an increase in the number of five and six assignment \texttt{QSO}s in DR3). On a twin axis is a plot of the fraction of these targets that have at least $N$ number of assignments.
+\label{fig:qso_assign}}
+\end{figure}
+
+In order to check \fiberassign's efficiency at ensuring the \texttt{Ly$\alpha$ QSO} targets get
+their requested number of exposures, we plot (in Figure \ref{fig:qso_assign}) the number of total assignments for confirmed
+Lyman-$\alpha$ quasars at the three public data releases annotated in Table \ref{table:completeness}. 
+This is a histogram of the number of \texttt{QSO} targets (confirmed as being a quasar with redshift greater than 2.1) 
+that receive each number of assignments. The original requirement for four assignments is responsible for the peak
+at $N = 4$, especially by the end of Run 1a, while the spread across $N=5, 6$ is a result of the increase in the
+last year of observation to a requirement for six observations instead. 
+Note that the bars at fixed $N$ need not grow monotonically between data releases: a quasar with one assignment in DR1 moves to a higher-$N$ bin once it 
+is reobserved, so the low-$N$ bins are depleted as depth builds even while new area adds newly identified quasars to them.
+Additionally
+plotted on a twin axis is the fraction of these \texttt{QSO} targets that have at least
+$N$ assignments. By the end of Run 1a we have been successful at achieving our
+goal of at least four assignments for a majority of these objects.
+
+We also determine some statistics about success rate of meeting per tile SKY and STANDARD
+requirements.  We use the same set of tiles and determine which of the finally assigned targets are SKY, SUPPSKY and 
+STANDARD. Since \fiberassign checks stuck positioners for valid sky locations, we include stuck but valid positioners
+as SKY targets for this analysis and label them STUCK. We then determine the petal number and slitblock number of each 
+of these assigned target's fibers. The results of this study are reported in Table \ref{table:requirements},
+where we report the average and median number of that target class assigned to a petal and to a slitblock. The third
+column in each subsection is the percent of petals or slitblocks that meet their requirements, noting that
+we do not have a per slitblock requirement for STANDARD targets. The input requirements are the DESI defaults: 
+40 SKY targets per petal, 1 SKY target per slitblock and 10 STANDARDs per petal. The table is split by \dark~ and \bright~ programs because many STANDARD targets in the
+\bright~ program double as \texttt{MWS} SCIENCE targets. This would slightly skew the statistics when the programs are combined
+since these targets are primarily assigned in the SCIENCE stage \textit{before} the STANDARD stage (thus ignoring the STANDARD
+requirements).
+
+We would like to emphasize a few things in Table \ref{table:requirements}. First the table, 
+reports low numbers of SKY or SUPPSKY targets, but this is not a concern. Since \fiberassign
+does consider the STUCK fibers as valid sky locations, and will not \textit{force} assign calibration targets in excess
+of requirements, it means that very few SKY/SUPPSKY targets are assigned in the free assignment stage. This is
+a result indicative that we are preferentially filling the focal plane with SCIENCE (and STANDARD) targets before attempting SKY target
+assignment: the free assignment of SKY targets only consider available positioners remaining after the assignment of the former target categories.
+Secondly, the slitblock requirement is only met 25\% of the time. This requirement is very restrictive, 
+and the positions of STUCK positioners (while helping significantly with the per
+petal minimums) do not help as much in that regime. The slitblock minimums are ones that we consider in DESI 
+useful to meet, but not required (unlike the per petal requirements, which we want to meet as often as possible).
+Due to the slitblock division relative to the focal plane and the position of both SCIENCE and SKY targets it is
+significantly less likely to be able to get one SKY fiber in \textit{every} slitblock.
+
+\begin{deluxetable*}{c|l|| l c r | l c r}
+\tablecaption{Table of SKY, SUPPSKY, and STANDARD statistics computed through the end of Run 1a. STUCK refers
+to stuck or disabled positioners that \fiberassign determines fall on valid SKY locations, and so count towards meeting SKY requirements. We tally the number of fibers assigned to each calibration target in each petal and slitblock in all tiles, computing the average and median number of targets assigned to each.  We then compute the number of times that a target-type meets its requested input number: 40 SKY targets per petal, 1 SKY target per slitblock and 10 STANDARD targets per petal. There is no STANDARD requirement per slitblock. 
+\label{table:requirements}}
+\tablehead{
+\colhead{} & \colhead{} & \multicolumn{3}{c}{Petal} & \multicolumn{3}{c}{Slitblock} \\
+\cline{3-5} \cline{6-8}
+\colhead{} & \colhead{Target} & \colhead{Average}  & \colhead{Median} & \colhead{\% Meets Min.} & \colhead{Average}  & \colhead{Median} & \colhead{\% Meets Min.}
+}
+\startdata
+\multirow{5}{3.5em}{\texttt{DARK}} & SKY 		 &		 7 	 & 	 7 	 & 	~  	 & 	 1 	 & 	 0 	 & 	    \\
+& SUPPSKY                    &		 0 	 & 	 0 	 & 	  	~ & 	 0 	 & 	 0 	 & 	    \\
+& STUCK                      &		 50 	 & 	 47 	 & 	 ~ 	 & 	 6 	 & 	 0 	 & 	      \\ \cline{2-8}
+& SKY + SUPPSKY + STUCK      &		 58 	 & 	 53 	 & 	 100.0 	 & 	 7 	 & 	 0 	 & 	 25.0     \\ \cline{2-8}
+& STANDARD     &        10 	 & 	 10 	 & 	 99.416 	 \\ \hline
+\multirow{5}{3.5em}{\texttt{BRIGHT}} & SKY 		 &		 15 	 & 	 14 	 & 	~ 	 & 	 2 	 & 	 0 	 & 	   \\
+& SUPPSKY      &		 0 	 & 	 0 	 & 	  	~ & 	 0 	 & 	 0 	 & 	   \\
+& STUCK        &		51 	 & 	 47 	 & 	  	~ & 	 6 	 & 	 0 	 & 	     \\ \cline{2-8}
+& SKY + SUPPSKY + STUCK      & 66 	 & 	 64 	 & 	 100.0 	 & 	 8 	 & 	 0 	 & 	 25.0 \\ \cline{2-8}
+& STANDARD     &        12 	 & 	 10 	 & 	 99.36 	 \\
+\enddata
+\end{deluxetable*}
+% \clearpage
+\subsection{Runtime}
+
+\begin{figure}%[ht]
+% \plotone{plots/timing.png}
+\includegraphics[width=\columnwidth]{plots/timing.png}
+\caption{Plot of the reported runtime of the \fiberassign algorithm \textit{in situ} at Kitt Peak National Observatory through the end of Run 1a. \fiberassign operates in two stages: loading a global
+catalog of targets and then running the actual assignment itself. The points plotted here represent the total runtime of \fiberassign including both steps, and are plotted against the number of potentially assignable targets on the requested tile. $\approx 0.01$\% of tiles have runtimes including the global catalog read that are longer than the nominal 120s allocated for tile design, denoted by the horizontal red line. Bimodality in runtimes is due to changes in the computer configuration over the course of the survey.
+\label{fig:timing}}
+\end{figure}
+
+A core requirement for \fiberassign is that we are able to design a tile shortly before it is observed without adding overhead between exposures. 
+In DESI operations, the NFS selects the next tile roughly two minutes before the current exposure is expected to end, 
+and \fiberassign is run on that tile while the current exposure finishes \citep[see Section 5.6 of][]{2023AJ...SurveyOperationsDark}. 
+The assignment must therefore be complete, from start to end, within the two minutes allocated for this step, 
+so that the tile is ready when the telescope begins slewing to the next field. 
+A typical tile is designed in roughly thirty seconds; the two-minute allocation provides margin for dense fields and for occasional latency in reading the input catalogs.
+
+Figure \ref{fig:timing} shows the runtime of all main survey DESI tiles in Run 1a. We collect these runtimes from the output logs of each \fiberassign run
+from the original run at Kitt Peak National Observatory (KPNO),
+which reports checkpoints in timing to tenth of a second precision. \fiberassign operates in two stages: a first
+step that loads a global
+catalog of targets to pare it down to only targets on the tile to be assigned, and then a second step which runs the actual assignment itself.
+Both steps must be completed before the next tile is ready to observe, so we report total timings that include both stages, 
+plotted in terms of number of potential targets on a given tile.
+There is
+a correlation between number of targets and runtime, both in the I/O steps and in the assignment algorithm. The latter is
+caused by the time scaling of sort algorithms, list iteration, and distance calculations with number of targets to check.
+Even when including the I/O time, only $\approx 0.01\%$ of all tiles exceed the 120s allocation. This is the interval relevant to operations: 
+the time between the NFS requesting a tile and \fiberassign reporting it ready to observe.
+It does not include the quality assurance checks that run on each tile afterwards. There is a pronounced
+bimodality in the runtimes as a result of changing computer configurations at KPNO.
+
+\section{Code Implementation and Availability} \label{sec:implementation}
+\fiberassign is available publicly at \url{https://github.com/desihub/fiberassign}. \fiberassign
+is open source software licensed under a BSD-3 Clause License.\footnote{\url{https://opensource.org/license/BSD-3-clause}}
+
+The core \fiberassign algorithm is implemented in C++11 \citep{cpp11} and supports parallelization over the
+multiple tile case using OpenMP \citep{1998IEEEComput.Sci.Eng....OpenMPIndustryStandard}. This
+C++11 library is bound to a python interface using \texttt{pybind11}\citep{pybind11}.
+The python interface is used for all helper functions, including
+assembling target catalogs, trimming target lists, determining \fiberassign target-type
+from the input target-type, and reading and writing files. It also serves as the main
+entry point to the \fiberassign software.
+The underlying 
+C++11 code is survey-independent but the python front end 
+includes DESI-specific tooling that assists in processing the DESI
+targeting catalogs into the form expected by \fiberassign. 
+
+\subsection{A Note on Reproducibility}
+In order to perform accurate cosmological analyses, it is necessary to ``rerun'' the \fiberassign algorithm
+on either mock data or on the real data but using newly re-generated SUBPRIORITY values. By re-randomizing
+the SUBPRIORITY values we are able to probe the effects that fiber assignment has on the
+likelihood of observing any chosen pair of galaxies; see \cite{2025J.Cosmol.Astropart.Phys....ProductionAlternateRealizations}
+for more details. This analysis requires that every 
+version of \fiberassign is backwards reproducible for any tile assigned in any previous version.
+
+Occasionally some buggy or otherwise unintended behavior in \fiberassign is fixed, but the reproducibility 
+requirement necessitates switches to reproduce the buggy behavior. Most of these bugs were in the DESI tooling,
+but at least one was in the C++11 implementation of the \fiberassign algorithm and is of relevance here.
+The original implementation used \texttt{::abs} to determine the minimum reachable distance ($r_{min}$) of
+each fiber positioner. For most of the survey, \fiberassign was built using \texttt{GCC} 11 in which \texttt{::abs} casts $r_{min}$ to an integer before calling absolute value. 
+This caused errors in assignments due to an incorrect distance calculation, but
+was fixed in version \texttt{5.8.0} by using \texttt{::fabs} in place of \texttt{::abs}. 
+Later versions of the \texttt{GCC} C++ compiler, for example \texttt{GCC} 13, overload \texttt{::abs}
+to correctly call the floating point absolute value when necessary. 
+
+91.1\% of the main \bright~ and \dark~
+tiles from Run 1a (every tile designed on or before April 26, 2025) were affected by this bug.
+94.1\% of these affected tiles had at least one positioner assigned to a different target than it would otherwise
+due to this buggy distance calculation; the remaining 5.9\% only had changes in the potential assignments
+for that tile (but not the final assignments). The median number of positioners affected on the tiles
+that did change assignments is 3 while the tile with the most significant change had 15 positioners
+assigned to different targets than they otherwise would have been in the correct implementation.
+To reproduce these buggy assignments we force a reproduction of the buggy behavior for these tiles, 
+but for all tiles moving forward we use the bug-fixed version of \fiberassign.
+

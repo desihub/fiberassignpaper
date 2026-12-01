@@ -1,0 +1,73 @@
+\startlongtable
+\begin{deluxetable*}{lccp{\dimexpr\textwidth-240pt\relax}}
+\tablecaption{Data model for the \texttt{FIBERASSIGN} HDU of \fiberassign. This HDU contains the final fiber-to-target assignments
+for all 5000 POS type positioners.. \label{table:fiberassign_dm}}
+\tablehead{
+\colhead{Name} & \colhead{Type} & \colhead{Units} & \colhead{Description}
+}
+\startdata
+\texttt{TARGETID}                        & int64   &     & Unique target ID \\
+% \texttt{PETAL\_LOC}    & int16   &     & Petal location [0--9] \\
+% \texttt{DEVICE\_LOC}   & int32   &     & Device location on focal plane [0--523] \\
+% \texttt{LOCATION}      & int32   &     & \parbox[t]{\tabwidth}{Location on the focal plane (\texttt{PETAL\_LOC}$\times$1000 + \texttt{DEVICE\_LOC})} \\
+% \texttt{FIBER}         & int32   &     & Fiber ID on the CCD [0--4999] \\
+\texttt{FIBERSTATUS}                     & int32   &     & Fiber status mask \\
+\texttt{TARGET\_RA}                      & float64 & deg & Target Right Ascension \\
+\texttt{TARGET\_DEC}                     & float64 & deg & Target Declination \\
+\texttt{PMRA}                            & float32 & mas yr$^{-1}$ & Proper motion in the RA direction (including $\cos$DEC) \\
+\texttt{PMDEC}                           & float32 & mas yr$^{-1}$ & Proper motion in the DEC direction \\
+\texttt{REF\_EPOCH}                      & float32 & yr  & Reference catalog reference epoch (eg, 2015.5 for Gaia DR2) \\
+% \texttt{LAMBDA\_REF}   & float32 & \AA & {Wavelength at which targets should be centered on fibers} \\
+% \texttt{FA\_TARGET}    & int64   &     & {Targeting bit internally used by \fiberassign (linked with \texttt{FA\_TYPE})} \\
+% \texttt{FA\_TYPE}      & binary  &     & \parbox[t]{\tabwidth}{Bit-code of \fiberassign target type (1 = SCIENCE, 2 = STANDARD, 4 = SKY, 8 = SAFE, 16 = SUPPSKY)} \\
+\texttt{OBJTYPE}                         & char[3] &     & One of [TGT, SKY, BAD, empty] \\
+% \texttt{FIBERASSIGN\_X} & float32 & mm & Expected CS5 X location on focal plane \\
+% \texttt{FIBERASSIGN\_Y} & float32 & mm & Expected CS5 Y location on focal plane \\
+\texttt{PRIORITY}                        & int32   &     & Assignment priority \\
+\texttt{SUBPRIORITY}                     & float64 &     & Assignment subpriority [0--1] \\
+\texttt{OBSCONDITIONS}                   & int32   &     & Bitmask of allowed observing conditions \\
+\texttt{RELEASE}                         & int16   &     & Legacy Surveys release number \\
+\texttt{BRICKNAME}                       & char[8] &     & Legacy Surveys brick name \\
+\texttt{BRICKID}                         & int32   &     & Legacy Surveys brick ID \\
+\texttt{BRICK\_OBJID}                    & int32   &     & Legacy Surveys OBJID on that brick \\
+\texttt{MORPHTYPE}                       & char[4] &     & Legacy Surveys morphological type \\
+\texttt{EBV}                             & float32 & mag & Galactic extinction $E(B-V)$ reddening \\
+\texttt{FLUX\_\{G, R, Z, W1, W2\}}       & float32 & nanomaggy & Flux in \{$g$, $r$, $z$, WISE W1, WISE W2\}-band \\
+% \texttt{FLUX\_R}       & float32 & nanomaggy & Flux in $r$-band \\
+% \texttt{FLUX\_Z}       & float32 & nanomaggy & Flux in $z$-band \\
+% \texttt{FLUX\_W1}      & float32 & nanomaggy & Flux in WISE W1-band \\
+% \texttt{FLUX\_W2}      & float32 & nanomaggy & Flux in WISE W2-band \\
+\texttt{FLUX\_IVAR\_\{G, R, Z, W1, W2\}}  & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_\{G, R, Z, W1, W2\}} \\
+% \texttt{FLUX\_IVAR\_R} & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_R} \\
+% \texttt{FLUX\_IVAR\_Z} & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_Z} \\
+% \texttt{FLUX\_IVAR\_W1} & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_W1} \\
+% \texttt{FLUX\_IVAR\_W2} & float32 & nanomaggy$^{-2}$ & Inverse variance of \texttt{FLUX\_W2} \\
+\texttt{FIBERFLUX\_\{G, R, Z\}}  & float32 & nanomaggy & \{$g$, $r$, $z$\}-band object model flux for $1^{\prime\prime}$ seeing and $1.5^{\prime\prime}$  diameter fiber \\
+% \texttt{FIBERFLUX\_R}  & float32 & nanomaggy & $r$-band object model flux for 1 arcsec seeing and 1.5 arcsec diameter fiber \\
+% \texttt{FIBERFLUX\_Z}  & float32 & nanomaggy & $z$-band object model flux for 1 arcsec seeing and 1.5 arcsec diameter fiber \\
+\texttt{FIBERTOTFLUX\_\{G, R, Z\}} & float32 & nanomaggy & Like \texttt{FIBERFLUX\_\{G, R, Z\}} but including all objects overlapping this location \\
+% \texttt{FIBERTOTFLUX\_R} & float32 & nanomaggy & like \texttt{FIBERFLUX\_R} but including all objects overlapping this location \\
+% \texttt{FIBERTOTFLUX\_Z} & float32 & nanomaggy & like \texttt{FIBERFLUX\_Z} but including all objects overlapping this location \\
+\texttt{MASKBITS}      & int16   &     & Bitmask from the imaging indicating potential issues \\
+\texttt{SERSIC}        & float32 &     & Power-law index for the S\'ersic profile model \\
+\texttt{SHAPE\_R}      & float32 & arcsec & Half-light radius of galaxy model for galaxy type \\
+\texttt{SHAPE\_\{E1,E2\}}     & float32 &     & Ellipticity component \{1,2\} of galaxy model for galaxy type \\
+% \texttt{SHAPE\_E2}     & float32 &     & Ellipticity component 2 of galaxy model for galaxy type \\
+\texttt{REF\_ID}       & int64   &     & Astrometric catalog reference ID (\texttt{SOURCE\_ID} from Gaia and SGA; built from TYC1, TYC2, TYC3 for Tycho2) \\
+\texttt{REF\_CAT}      & char[2] &     & Reference catalog source for this star \\
+% \texttt{GAIA\_PHOT\_G\_MEAN\_MAG}  & float32 & mag & Gaia G band mag \\
+\texttt{GAIA\_PHOT\_\{G, BP, RP\}\_MEAN\_MAG} & float32 & mag & Gaia \{G, BP, RP\} band mag \\
+% \texttt{GAIA\_PHOT\_RP\_MEAN\_MAG} & float32 & mag & Gaia RP mag \\
+\texttt{PARALLAX}      & float32 & mas & Reference catalog parallax \\
+\texttt{PHOTSYS}       & char[1] &     & ``N'' for the MzLS/BASS photometric system, ``S'' for DECaLS, ``G'' for Gaia, `` '' for stuck/broken fibers \\
+\texttt{PRIORITY\_INIT} & int64  &     & Initial priority for this target in these \texttt{OBSCONDITIONS}\\
+\texttt{NUMOBS\_INIT}   & int64  &     & Initial number of requested observations for this target in these \texttt{OBSCONDITIONS}\\
+\texttt{DESI\_TARGET}  & int64   &     & \dark~survey and calibration bitmask \\
+\texttt{BGS\_TARGET}   & int64   &     & Bright Galaxy Survey bitmask \\
+\texttt{MWS\_TARGET}   & int64   &     & Milky Way Survey bitmask \\
+\texttt{SCND\_TARGET}  & int64   &     & Secondary programs bitmask \\
+\texttt{PLATE\_RA}     & float64 & deg & Right Ascension to be used by PlateMaker \\
+\texttt{PLATE\_DEC}    & float64 & deg & Declination to be used by PlateMaker \\
+\enddata
+\tablecomments{In addition to the columns listed here, this HDU includes the columns \texttt{LOCATION}, \texttt{FIBER}, \texttt{PETAL\_LOC}, \texttt{DEVICE\_LOC}, \texttt{LAMBDA\_REF}, \texttt{FA\_TARGET}, \texttt{FA\_TYPE}, \texttt{FIBERASSIGN\_X}, and \texttt{FIBERASSIGN\_Y} from Table \ref{table:fassign}.}
+\end{deluxetable*}

@@ -1,0 +1,103 @@
+\section{Introduction} 
+
+The Dark Energy Spectroscopic Instrument (DESI) is a highly multiplexed Stage-IV fiber-fed spectroscopic 
+survey with a focal plane consisting of 5000 robotic fiber positioners. 
+Each one of these positioners positions a single fiber that is capable of obtaining a spectrum simultaneously with and independently of all other fibers \citep{2013arXive-prints...DESIExperimentWhitepaper, 2024Astron.J....OverviewFiberSystem, 2024Astron.J....OpticalCorrectorDark}.  
+ 
+DESI was originally designed to fulfill its science requirements in a five-year survey (referred to as Run 1a) \citep{2016arXive-prints...DESIExperimentParta, 2016arXive-prints...DESIExperimentPart}. These
+science goals include the most precise measurement of the expansion history of the Universe
+ever obtained. DESI has been expanded to an eight-year, 17,000 deg$^2$ survey, through the
+addition of additional survey area and depth in a program referred to as Run 1b. The eight-year survey aims to capture more than 60 million 
+galaxies and quasars with approximately 26,700 pointings of the Mayall telescope.
+
+For each observation, DESI runs a complex pipeline both before and after the exposure. 
+At the start of the survey the target selection algorithms determine which targets are observable in the given observing conditions \citep{2023AJ...TargetselectionPipelineDark}. 
+At exposure time this list of targets is assigned, where possible, to fibers for the upcoming exposure. 
+The fiber positioners' current positions are determined and the fibers moved into position 
+to observe \citep{2023Astron.J....RoboticMultiobjectFocal}.
+
+After an exposure is taken the exposure is processed by the main DESI data processing
+pipeline, which outputs flux-calibrated spectra along with a variety of derived data products,
+including estimated redshifts and spectral classifications (that is, 
+STAR, GALAXY or QUASAR) \citep{2023AJ...SpectroscopicDataProcessing}.
+Each morning, following the processing of the data, the survey operations team validates the fiber-to-target assignments to ensure 
+reproducibility.
+
+Many previous fiber-fed spectroscopic surveys, for example the Extended Baryon Oscillation Spectroscopic
+Survey (eBOSS), used individually 
+plugged ``plates'' of fibers \citep{2016Astron.J....SDSSIVExtendedBaryon, 2017Astron.J....SloanDigitalSky}. 
+These plates were designed with holes drilled in advance. Prior to the night of observation for a given plate
+the plate would have its holes plugged with fibers. Current surveys, including DESI, use
+robotically positioned fibers that can be moved between observations. 
+
+Early robotically or automatically positioned fiber fed instruments arranged positioners in
+a ``fishermen-around-the-pond'' style, with only at most a few hundred fibers. These instruments
+positioned their fibers by moving arms attached to each fiber along radial lines, and each
+fiber was thus constrained to a small roughly radial region. Some examples of these instruments
+and their associated fiber assignment algorithms include 
+the MX Spectrometer \citep{1986Instrum.Astron.VI...DeploymentMxSpectrometer}, 
+the Meudon-ESO Fiber Optical Spectrograph (MEFOS) \citep{1993...MultiObjectSpectroscopyOptical}, 
+and the 2 degree field (2df) survey \citep{2002Mon.Not.R.Astron.Soc....AngloAustralianObservatory2dF}.
+
+% DESI, like many current and future generation robotic instruments, uses fibers that instead lie in the 
+% focal plane and have a small circular region of reach (called a patrol region).
+
+DESI, like several current and planned instruments, uses robotic fiber positioners packed into the focal plane. 
+Each robot can place its fiber at any position within its patrol radius.
+Many other instruments use a similar design, including the Sloan Digital Sky Survey V (SDSS V, \cite{2026Astron.J....SloanDigitalSky}),
+the 4-meter Multi-Object Spectroscopic Telescope (4MOST, \cite{2019TheMessenger...4MOSTProjectOverview}), 
+and the Prime Focus Spectrograph (PFS, \cite{2016...PrimeFocusSpectrograph}). The William Herschel Telescope Enhanced Area Velocity Explorer (WEAVE, \cite{2024Mon.Not.R.Astron.Soc....WidefieldMultiplexedSpectroscopic}) is another current generation robotic instrument that uses ``fishermen-around-the-pond''
+positioners (and is an evolution of the 2df instrument). 
+Each of these surveys has unique (possibly overlapping) science goals driven by the different
+constraints of each survey and instrument design, but their fiber assignment algorithms are the most
+directly comparable to DESI. In particular, these algorithms include
+a linear programming algorithm called \texttt{robostrategy} (SDSS-V, \cite{2026Astron.J....RobostrategyFieldTarget}),
+a probabilistic algorithm (4MOST, \cite{2020A&A...ProbabilisticFibretotargetAssignment}),
+a different linear programming algorithm (PFS, \cite{2020Obs.Oper.Strateg.Process.Syst.VIII...PrimeFocusSpectrograph}), and a
+Metropolis algorithm based method called \texttt{Configure} (WEAVE, \cite{2022...OptimisationWEAVETarget}).
+
+The design goal of \fiberassign differs from that of many of these algorithms. 
+Several are built to maximize the number of science targets observed, or to balance the completeness of many concurrent programs, through a global or stochastic optimization over fibers and targets 
+\citep[e.g.,][]{2012Mon.Not.R.Astron.Soc....FiberAssignmentNextgeneration}. 
+The probabilistic algorithm adopted for 4MOST \citep{2020A&A...ProbabilisticFibretotargetAssignment}, for example, 
+draws assignments from per-pair fiber-to-target probabilities, and characterizes the resulting selection function statistically 
+through those probabilities. 
+\fiberassign takes a different approach, and intentionally does not attempt to fully optimize the number of assigned targets. 
+Its primary design goals are instead that assignment be deterministic and reproducible: 
+given the same input targets, priorities, focal plane state, and observation time, it always returns the same assignment, 
+and any tile assigned at any point in the survey can be regenerated exactly at a later date. 
+This choice is driven by DESI's key science. 
+Measuring galaxy clustering requires a precise model of the selection function imprinted by fiber assignment, 
+which in practice is obtained by rerunning the assignment of the full survey many times on both data and mocks with re-randomized subpriorities \citep{2025J.Cosmol.Astropart.Phys....ProductionAlternateRealizations}.
+A simple, priority-ordered algorithm whose every decision can be replayed makes this tractable, 
+at the cost of some loss in the total number of targets assigned relative to a fully optimized solution.
+
+% DESI's particular constraints arise from its primary science goal to measure galaxy clustering. It has
+% a plethora of associated high priority science targets spanning a variety
+% of target classes while also supporting various additional secondary
+% or tertiary science programs \citep{2023AJ...TargetselectionPipelineDark}. The DESI focal 
+% plane also evolves over time: some fibers may get disabled or reenabled through the course of the survey
+% \citep{2024Astron.J....OverviewFiberSystem}.
+
+These requirements motivate a fiber assignment algorithm that is deterministic and reproducible, 
+flexible enough to accommodate an evolving focal plane, and fast enough to run immediately before each exposure. 
+In this work we
+introduce \fiberassign: the
+core DESI software for assigning fibers to targets for observation. \fiberassign
+is designed to determine which fiber should observe which
+target based on information in the input target catalogs, an input
+focal plane model, and a chosen tile center. \fiberassign generates its assignments
+ ``on-the-fly''  during the previous exposure using the nightly focal
+ plane model to ensure accurate positioner knowledge for assignment. The output of \fiberassign
+ is fed to PlateMaker \citep{2023Astron.J....AstrometricCalibrationPerformance}, the fiber positioning software for DESI, 
+ which determines what movements are necessary to position each fiber on its assigned target.  
+
+
+We structure this paper as follows. In Section \ref{sec:general_algo} we provide a general, survey-independent overview of the 
+fiber assignment algorithm, starting with a description of the terminology used
+throughout this paper. 
+In Section \ref{sec:desi_algo} we outline some DESI-specific 
+parameters of the fiber assignment algorithm used when implementing the \fiberassign software. Section \ref{sec:analysis}
+is an analysis of the algorithm's performance over the course of the nominal five-year survey (Run 1a) completed in 2026.
+We conclude by describing some pertinent implementation details in Section \ref{sec:implementation} before
+a brief summary in Section \ref{sec:conclusion}.

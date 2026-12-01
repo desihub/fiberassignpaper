@@ -1,0 +1,18 @@
+
+\section{Conclusion}\label{sec:conclusion}
+In this work we introduced \fiberassign, the fiber assignment algorithm and software in use in the DESI survey.
+\fiberassign is a greedy, priority focused, algorithm for determining which fibers should get assigned to 
+which targets. It includes functionality to balance targets across multiple overlapping tiles while
+still maintaining total assignment statistics (a mode not used in DESI operations). It accepts a target number of assignments for 
+calibration targets, namely SKY and STANDARD, at both the petal and slitblock levels. 
+\fiberassign is written to be performant and entirely deterministic and reproducible
+for the entirety of the DESI survey, even under changing requirements. We demonstrate that
+\fiberassign is both fast, being able to assign tiles on-the-fly each night of
+observation, and sufficient for DESI science goals, meeting its requested number of calibration targets per petal
+over 99\% of the time while successfully assigning SCIENCE targets in a priority focused manner.
+
+The analysis of performance in this work was conducted using the \fiberassign output 
+files for the entirety of the five year DESI survey. These files will be released
+publicly in DESI's forthcoming DR3, although a subset of the same files are available 
+in DR1 and the forthcoming DR2. Code to reproduce the plots and tables is 
+available at \url{https://github.com/desihub/fiberassignpaper}.

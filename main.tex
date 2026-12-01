@@ -1,0 +1,240 @@
+
+\documentclass[twocolumn,twocolappendix]{aastex701}
+
+\usepackage{multirow}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{xspace} 
+
+\newcommand{\vdag}{(v)^\dagger}
+\newcommand\aastex{AAS\TeX}
+\newcommand\latex{La\TeX}
+
+\newcommand{\todo}[1]{\textcolor{red}{TODO: #1}}
+\newcommand{\fiberassign}{\texttt{fiberassign}\xspace}
+
+\newlength{\tabwidth}
+\setlength{\tabwidth}{10.2cm}
+\newlength{\smalltabwidth}
+\setlength{\smalltabwidth}{8.0cm}
+\newlength{\bigtabwidth}
+\setlength{\bigtabwidth}{12cm}
+
+\newcommand{\dark}{\texttt{DARK}}
+\newcommand{\bright}{\texttt{BRIGHT}}
+\newcommand{\backup}{\texttt{BACKUP}}
+\newcommand{\bob}[1]{\textcolor{blue}{#1}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% The following section outlines numerous optional output that
+%% can be displayed in the front matter or as running meta-data.
+%%
+%% Running header information. A short title on odd pages and 
+%% short author list on even pages. Note that this
+%% information may be modified in production.
+%%\shorttitle{AASTeX v7.0.1 Sample article}
+%%\shortauthors{The Terra Mater collaboration}
+%%
+%% Include dates for submitted, revised, and accepted.
+%%\received{February 1, 2025}
+%%\revised{March 1, 2025}
+%%\accepted{\today}
+%%
+%% Indicate AAS Journal the manuscript was submitted to.
+%%\submitjournal{PSJ}
+%% Note that this command adds "Submitted to " the argument.
+%%
+%% You can add a light gray and diagonal water-mark to the first page 
+%% with this command:
+%% \watermark{text}
+%% where "text", e.g. DRAFT, is the text to appear.  If the text is 
+%% long you can control the water-mark size with:
+%% \setwatermarkfontsize{dimension}
+%% where dimension is any recognized LaTeX dimension, e.g. pt, in, etc.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Use this command to indicate a subdirectory where figures are located.
+%%\graphicspath{{./}{figures/}}
+%% This is the end of the preamble.  Indicate the beginning of the
+%% manuscript itself with \begin{document}.
+
+\begin{document}
+
+\title{
+\fiberassign: Assigning Fibers to Targets for the Dark Energy Spectroscopic Instrument
+}
+
+\input{auth.tex}
+
+\begin{abstract}
+
+We present \fiberassign, the fiber-to-target assignment algorithm developed for the Dark Energy Spectroscopic Instrument (DESI). \fiberassign is designed to 
+quickly, efficiently and deterministically assign a focal plane of fibers to a subset of all potentially observable targets. 
+\fiberassign reliably handles an evolving focal plane model to generate reproducible fiber assignments for given survey and observation
+parameters.
+In this work
+we detail the \fiberassign algorithm, which is designed to be survey-independent, and outline its use by the DESI collaboration during
+Run 1a.
+We analyze the results of this survey's fiber assignment over the course of this survey to demonstrate the effectiveness and completeness
+of the \fiberassign algorithm, specifically in regards to the DESI science case.
+
+\end{abstract}
+
+\keywords{cosmology, spectroscopy, software}
+
+\input{S1_introduction}
+\input{S2_algorithm}
+\input{S3_desi_specific}
+\input{S4_analysis}
+\input{S5_conclusion}
+
+\begin{acknowledgments}
+This material is based upon work supported by the U.S. Department of Energy (DOE), Office of Science, Office of High-Energy Physics, under Contract No. DE–AC02–05CH11231, and by the National Energy Research Scientific Computing Center, a DOE Office of Science User Facility under the same contract. Additional support for DESI was provided by the U.S. National Science Foundation (NSF), Division of Astronomical Sciences under Contract No. AST-0950945 to the NSF’s National Optical-Infrared Astronomy Research Laboratory; the Science and Technology Facilities Council of the United Kingdom; the Gordon and Betty Moore Foundation; the Heising-Simons Foundation; the French Alternative Energies and Atomic Energy Commission (CEA); the Secretariat of Science, Humanities, Technology and Innovation (SECIHTI) of Mexico; the Ministry of Science, Innovation and Universities of Spain (MICIU/AEI/10.13039/501100011033), and by the DESI Member Institutions: \url{https://www.desi.lbl.gov/collaborating-institutions}. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the U. S. National Science Foundation, the U. S. Department of Energy, or any of the listed funding agencies.
+
+The authors are honored to be permitted to conduct scientific research on I'oligam Du'ag (Kitt Peak), a mountain with particular significance to the Tohono O’odham Nation.
+
+The authors would also like to acknowledge Arthur Stril, Cyrille Doux, Louis Garrigue, Lucas Pinol
+for their contributions and input during early development.
+
+\end{acknowledgments}
+
+\begin{contribution}
+D. Green was responsible for writing and submitting the manuscript and is the current \fiberassign
+maintainer.
+The original implementation of \fiberassign was written by M. White. 
+Later refinements and rewrites representing the first DESI version were undertaken by R. Cahn and T. Kisner. 
+S. Eftekharzadeh and A. Raichoor were responsible for writing DESI specific tooling; S. Eftekharzadeh maintained/ran \fiberassign during commissioning and A. Raichoor during survey validation and the five-year DESI survey. A. Raichoor also developed the operations and reproducibility checking code.
+C. Lamman was responsible for extensive testing during early survey operations to optimize
+assignment rates.
+D. Lang, S. Bailey and J. Forero-Romero were additionally responsible for \fiberassign maintenance and feature implementation.
+
+The remaining authors are members of the DESI collaboration.
+
+\end{contribution}
+
+\facilities{KPNO, DESI}
+
+\software{\texttt{numpy} \citep{2020Nature...ArrayProgrammingNumPy}, 
+\texttt{astropy} \citep{2013Astron.Astrophys....AstropyCommunityPython, 2018Astron.J....AstropyProjectBuilding, 2022Astrophys.J....AstropyProjectSustaining},
+\texttt{scipy} \citep{2020NatMethods...SciPy10Fundamental}, \texttt{pybind11} \citep{pybind11},  
+\texttt{C++11}\citep{cpp11}, \texttt{OpenMP} \citep{1998IEEEComput.Sci.Eng....OpenMPIndustryStandard}, \texttt{healpy} \citep{2005Astrophys.J....HEALPixFrameworkHighResolution, 2019JOSS...HealpyEqualArea}, \texttt{matplotlib} \citep{2007Comput.Sci.Eng....Matplotlib2DGraphics}, \texttt{fitsio} \citep{fitsio, 2010Astrophys.SourceCodeLibr....CFITSIOFITSFile}, \texttt{pyyaml} \citep{pyyaml}
+}
+
+\appendix
+
+\section{Multi-tile Mode}\label{app:multitile}
+Section \ref{sec:general_algo} describes the \fiberassign algorithm in single tile mode, that is,
+each tile is assigned individually without reference to any other tiles. This is how \fiberassign
+is run in the DESI survey. \fiberassign also defines a ``Multi-tile'' mode, which does 
+some optimization of assignments considering multiple, overlapping, tiles all at once. 
+Multi-tile mode changes the algorithmic steps defined in Sections \ref{sec:free_assign} and
+\ref{sec:force_assign} and additionally inserts a new step in between to help
+optimize for multiple tiles. The new step is outlined in Section \ref{sec:redist},
+the changes to the algorithm as a whole are outlined in Section \ref{sec:changes}.
+
+\subsection{Redistribution of Fibers} \label{sec:redist}
+Section \ref{sec:free_assign} describes the most general form of the \fiberassign algorithm,
+where a set of positioners is matched to a set of targets. This set of positioners can either be a set
+of positioners on a single tile or a set of positioners across multiple tiles. In both cases the 
+free assignment of positioners works similarly, and \fiberassign recognizes
+that positioners only collide with other positioners on the same tile. 
+In the multiple tile case, positioners on individual tiles are still assigned according to the algorithm of
+Section \ref{sec:free_assign} but tiles are assigned sequentially
+from lowest tile ID to highest. 
+
+However, due to the tile ordering and priority-first ordering, tiles assigned 
+earlier will be overrepresented targets while later tiles might be underrepresented.
+In this case \fiberassign
+performs a redistribution step to further optimize fiber assignment. This step is not necessary
+in single tile mode, or if the input tiles do not overlap, as neither of these cases present
+this problem where targets are known to \fiberassign to appear on multiple tiles. 
+The goal of the redistribution is to try and equalize the total number of
+targets assigned to each tile, preemptively ``bumping'' targets before the force assignment step. 
+The redistribution step is only performed on SCIENCE targets,
+as other targets are allowed to be freely reobserved as many times as necessary for
+instrumental calibration purposes.
+As noted, some targets can be both SCIENCE and STANDARD. We only redistribute SCIENCE targets
+that are not dual class targets.
+
+In the redistribution step we iterate
+over tiles from first to last, skipping any unassigned tiles, and order all \textit{assigned} targets on that tile
+in inverse priority order, from lowest to highest. For each target on that tile we check if 
+there is a later tile with a free positioner that could assign this target. If there is
+a free positioner, and the new potential petal assignment has more \textit{unassigned}
+fibers than the petal the target is currently assigned to, we unassign that target
+from its current location and move it to the later location. This latter
+condition helps ensure that the number of assigned targets per tile actually equalizes
+in this step, rather than moving every single target possible to a later tile.
+
+\begin{figure}[ht!]
+% \plotone{plots/fiberassign_flow.pdf}[width=0.7\textwidth]
+\centering
+\includegraphics[width=0.93\columnwidth]{plots/fiberassign_flow.pdf}
+\caption{A flowchart of the \fiberassign algorithm when running in Multi-tile mode. Flowchart is similar to Figure \ref{fig:flowchart}, but includes the redistribution of assigned targets step that is unique to this mode. \label{fig:flowchart_full}}
+\end{figure}
+
+\subsection{Changes to \fiberassign for Multi-tile Mode}\label{sec:changes}
+Here, we enumerate some changes to the \fiberassign for Multi-tile mode. An updated flowchart
+for Multi-tile mode is included in Figure \ref{fig:flowchart_full}, which can be compared
+to Figure \ref{fig:flowchart} for ease of comparison between the two.
+
+The first, and most important, change to \fiberassign is the addition of the redistribution 
+of targets, Section \ref{sec:redist}, in between freely assigning SCIENCE targets and
+the free assignment of the calibration targets (between steps 3 and 4 of Section \ref{sec:full}). This step tries to preemptively
+move some SCIENCE targets to later tiles, to allow more free assignment of calibration
+targets and less bumping of SCIENCE targets when they are force assigned.
+
+Changes to the free and force assignment steps are more subtle. Both steps
+iterate over all input tiles in sequential order, where tiles are ordered by their
+unique TILEID, assigning each tile one at a time given the algorithm already described.
+In order to accurately track target priorities in Multi-tile mode, \fiberassign also 
+internally tracks $N_{remain}$ after each successful assignment.
+Once a target is assigned to a fiber $N_{remain}$ is decreased by one
+on the assumption there will be a successful observation. This changes
+the target's priority for the later tiles in the loop.
+
+When targets are removed for a force assignment, we add an additional 
+check in Multi-tile mode. If the removed target has a potential assignment on a later tile we
+reassign that target to the later tile. 
+If the removed target does not have a later reassignment, or there
+are no future tiles to assign, then it does not get a new assignment and is simply
+unassigned from the current tile in the same manner as single tile mode.
+
+\section{\fiberassign Output Data Models}\label{appendix:datamodel}
+In this appendix we include the data models for the five HDUs in the \fiberassign output file. These tables are presented
+in HDU order in the output FITS file: \texttt{FIBERASSIGN} (Table \ref{table:fiberassign_dm}), \texttt{SKY\_MONITOR} (Table \ref{table:sky_monitor_dm}), \texttt{GFA\_TARGETS} (Table \ref{table:gfa_targ_dm}), \texttt{TARGETS} (Table \ref{table:targets_dm}), and \texttt{POTENTIAL\_ASSIGNMENTS}. For brevity, we do not duplicate the columns output from \fiberassign that are already documented in Table \ref{table:fassign}, and instead
+note where appropriate the columns taken from that table. The \texttt{POTENTIAL\_ASSIGNMENTS} HDU consists only of the \texttt{TARGETID}, \texttt{LOCATION}, and \texttt{FIBER} rows of that table, so does not have its own table.
+
+The \texttt{FIBERASSIGN} HDU is 5000 elements long, and contains one row for each of the 5000 POS type
+positioners consisting
+of assignment information from \fiberassign concatenated with information from the DESI targeting catalogs.
+\texttt{SKY\_MONITOR} is similar, but only for the 20 ETC positioners and a different set of targeting
+information. The \texttt{GFA\_TARGETS} and \texttt{TARGETS} HDUs contain targeting information for all targets reachable by at least one fiber positioner, whether they are assigned or not.
+
+The \texttt{GFA\_TARGETS} HDU is unique in that contains no information from \fiberassign
+itself. It is a list of all targets that are valid for the Guide-Focus-Alignment (GFA) cameras
+used in the DESI survey to focus the telescope and to guide the telescope during
+an exposure. There are ten GFA cameras mounted on the DESI focal plane: one per petal. Six of these
+are specifically for guiding while the other four are for focus and alignment and are used
+as wavefront sensors.
+The GFA cameras are described in detail in Section 2.4 of \cite{2023Astron.J....RoboticMultiobjectFocal}.
+The optical corrector that uses data from the GFA cameras is described in \cite{2024Astron.J....OpticalCorrectorDark}.
+
+Some of the columns in these HDUs are propagated from the input catalogs for use by PlateMaker
+to position the positioners on the assigned targets.
+Specifically, PlateMaker uses the \texttt{TARGET\_RA}, \texttt{TARGET\_DEC}, \texttt{TARGET\_RA\_IVAR}, \texttt{TARGET\_DEC\_IVAR}, 
+\texttt{PLATE\_RA}, \texttt{PLATE\_DEC}, \texttt{PMRA\_RA}, \texttt{PMRA\_DEC}, \texttt{PMRARA\_IVAR}, and \texttt{PMRADEC\_IVAR}
+columns associated with any assigned targets. PlateMaker uses the assignments in both the \texttt{FIBERASSIGN} and the \texttt{SKYMONITOR}
+HDUs 
+The PlateMaker software is described in detail in \cite{2023Astron.J....AstrometricCalibrationPerformance}.
+
+% \clearpage
+\input{tables/datamodels}
+% \FloatBarrier
+% \clearpage
+\bibliography{fiberassign, other_software, desi}{}
+\bibliographystyle{aasjournalv7}
+
+\allauthors
+\end{document}
+

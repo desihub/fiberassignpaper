@@ -1,0 +1,19 @@
+
+\input{tables/fiberassign}
+\input{tables/sky_monitor}
+\input{tables/gfa_targets}
+\FloatBarrier
+\input{tables/targets}
+
+
+% \begin{deluxetable}{lccl}%[h!]
+% \tablecaption{Data model for the \texttt{POTENTIAL\_ASSIGNMENTS} HDU of \fiberassign. This table contains all possible positioner-to-target pairs. Targets can appear multiple times, if they are reachable by multiple positioners.\label{table:potential_dm}}
+% \tablehead{
+% \colhead{Name} & \colhead{Type} & \colhead{Units} & \colhead{Description}
+% }
+% \startdata
+% \texttt{LOCATION}                & int32   &         & Location on the focal plane (\texttt{PETAL\_LOC}$\times$1000 + \texttt{DEVICE\_LOC}) \\
+% \texttt{FIBER}                   & int32   &         & Fiber ID on the CCDs [0--4999] \\
+% \texttt{TARGETID}                & int64   &         & Unique target ID \\
+% \enddata
+% \end{deluxetable}
